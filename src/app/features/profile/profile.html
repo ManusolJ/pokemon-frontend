@@ -61,6 +61,8 @@
               <p id="username-error" class="field-error">
                 @if (username.hasError('required')) {
                   Choose a username.
+                } @else if (username.hasError('usernameCharacters')) {
+                  Use only letters, numbers, dots, hyphens and underscores.
                 } @else {
                   Must be between {{ minUsernameLength }} and {{ maxUsernameLength }} characters.
                 }

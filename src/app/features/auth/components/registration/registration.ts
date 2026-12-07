@@ -9,6 +9,7 @@ import {
 import { RegisterRequest } from '@shared/interfaces/auth/register-request.interface';
 
 import { maxUtf8Bytes, passwordMatchValidator } from '@shared/validators/password.validator';
+import { usernameCharacters } from '@shared/validators/username.validator';
 
 import { safeRedirect } from '@shared/utils/redirect.util';
 import { describeHttpError } from '@shared/utils/http-error.util';
@@ -58,6 +59,7 @@ export class Registration {
           Validators.required,
           Validators.minLength(MIN_USERNAME_LENGTH),
           Validators.maxLength(MAX_USERNAME_LENGTH),
+          usernameCharacters(),
         ],
       ],
       email: ['', [Validators.required, Validators.email, Validators.maxLength(MAX_EMAIL_LENGTH)]],

@@ -12,6 +12,7 @@ import { PasswordChange } from '@shared/interfaces/pokemon/user/password-change.
 import { FormSubmissionStatus } from '@shared/interfaces/ui/form/form-submission-status.interface';
 
 import { maxUtf8Bytes, passwordMatchValidator } from '@shared/validators/password.validator';
+import { usernameCharacters } from '@shared/validators/username.validator';
 
 import { formatJoinDate } from '@shared/utils/format-date.util';
 import { describeHttpError } from '@shared/utils/http-error.util';
@@ -68,6 +69,9 @@ export class Profile {
   protected readonly deletePending = signal(false);
   protected readonly deleteError = signal<string | null>(null);
 
+  /** The username as loaded, so one chosen before the character rule stays valid unchanged. */
+  private loadedUsername: string | null = null;
+
   protected readonly accountForm = this.formBuilder.nonNullable.group({
     username: [
       '',
@@ -75,6 +79,7 @@ export class Profile {
         Validators.required,
         Validators.minLength(MIN_USERNAME_LENGTH),
         Validators.maxLength(MAX_USERNAME_LENGTH),
+        usernameCharacters(() => this.loadedUsername),
       ],
     ],
     email: ['', [Validators.required, Validators.email, Validators.maxLength(MAX_EMAIL_LENGTH)]],
@@ -279,6 +284,7 @@ export class Profile {
   }
 
   private applyToForm(user: UserRead): void {
+    this.loadedUsername = user.username;
     this.accountForm.reset({ username: user.username, email: user.email, currentPassword: '' });
   }
 }

@@ -7,6 +7,7 @@ import { FormSubmissionStatus } from '@shared/interfaces/ui/form/form-submission
 
 import { formatJoinDate } from '@shared/utils/format-date.util';
 import { describeHttpError } from '@shared/utils/http-error.util';
+import { usernameCharacters } from '@shared/validators/username.validator';
 
 import { UserService } from '@core/services/user.service';
 
@@ -51,6 +52,9 @@ export class UserEdit {
   protected readonly saveError = signal<string | null>(null);
   protected readonly saveStatus = signal<FormSubmissionStatus>('idle');
 
+  /** The username as loaded, so one chosen before the character rule stays valid unchanged. */
+  private loadedUsername: string | null = null;
+
   protected readonly form = this.formBuilder.nonNullable.group({
     username: [
       '',
@@ -58,6 +62,7 @@ export class UserEdit {
         Validators.required,
         Validators.minLength(MIN_USERNAME_LENGTH),
         Validators.maxLength(MAX_USERNAME_LENGTH),
+        usernameCharacters(() => this.loadedUsername),
       ],
     ],
     email: ['', [Validators.required, Validators.email]],
@@ -158,6 +163,7 @@ export class UserEdit {
   }
 
   private applyToForm(user: UserRead): void {
+    this.loadedUsername = user.username;
     this.form.reset({
       username: user.username,
       email: user.email,
