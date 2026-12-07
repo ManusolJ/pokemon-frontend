@@ -1,0 +1,11 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "lib": ["ES2022"],
+    "types": ["./worker-configuration.d.ts"]
+  },
+  "include": ["./**/*.ts"],
+  // Runs in Node, not in the worker runtime; Vitest compiles it itself.
+  "exclude": ["./vitest.config.ts"]
+}

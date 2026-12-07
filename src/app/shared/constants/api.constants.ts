@@ -4,6 +4,8 @@ export const FILTER_ENDPOINT = 'filter';
 export const SUMMARY_ENDPOINT = 'summaries';
 
 export const POKEMON_ENDPOINT = 'pokemon';
+export const BY_SPECIES_ENDPOINT = 'species';
+export const BY_NAME_ENDPOINT = 'name';
 
 export const EFFECTIVENESS_ENDPOINT = 'effectiveness';
 

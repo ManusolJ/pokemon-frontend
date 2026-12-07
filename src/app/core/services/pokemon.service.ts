@@ -3,6 +3,7 @@ import {
   COUNT_ENDPOINT,
   FILTER_ENDPOINT,
   SUMMARY_ENDPOINT,
+  BY_SPECIES_ENDPOINT,
 } from '@shared/constants/api.constants';
 
 import { PokemonFilter } from '@shared/interfaces/pokemon/pokemon/pokemon-filter.interface';
@@ -25,6 +26,13 @@ const ENDPOINT = 'pokemon/';
 export class PokemonService extends BaseApiService {
   getOnePokemon(filter: PokemonFilter): Observable<PokemonRead> {
     return this.post<PokemonRead>(`${ENDPOINT}${ID_ENDPOINT}`, filter);
+  }
+
+  /** The default form of the species with this PokéAPI slug, e.g. `garchomp`. Cacheable GET. */
+  getDefaultFormBySpecies(speciesName: string): Observable<PokemonRead> {
+    return this.get<PokemonRead>(
+      `${ENDPOINT}${BY_SPECIES_ENDPOINT}/${encodeURIComponent(speciesName)}`,
+    );
   }
 
   getPokemonCountWithFilter(filter: PokemonFilter): Observable<number> {

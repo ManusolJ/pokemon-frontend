@@ -10,14 +10,15 @@ import { TypeBadge } from '@shared/components/type-badge/type-badge';
 import { NameNormalizerPipe } from '@shared/pipes/name-normalizer.pipe';
 
 import { getTypeColor } from '@shared/utils/get-type-color.util';
-import { displayName } from '@shared/utils/display-name.util';
+import { isLegacyId } from '@shared/utils/legacy-id.util';
 
 import { SeoService } from '@core/seo/seo.service';
+import { describeMove, MOVE_PAGE_PATH, moveTitle } from '@core/seo/seo-text';
 
 import { map } from 'rxjs';
 
 import { TitleCasePipe } from '@angular/common';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 
@@ -40,20 +41,23 @@ const CATEGORY_STYLES: Record<MoveCategoryKey, CategoryStyle> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MoveDetail {
+  private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly moveService = inject(MoveService);
   private readonly seo = inject(SeoService);
 
-  private readonly moveId = toSignal(
-    this.route.paramMap.pipe(map((params) => Number(params.get('id')))),
+  /** The move slug from the URL, or an old numeric id until it is redirected. */
+  private readonly slug = toSignal(
+    this.route.paramMap.pipe(map((params) => params.get('name') ?? '')),
+    { initialValue: '' },
   );
 
   private readonly moveResource = rxResource({
-    params: () => {
-      const id = this.moveId();
-      return id == null || Number.isNaN(id) ? undefined : { id };
-    },
-    stream: ({ params }) => this.moveService.getOneMove(params),
+    params: () => this.slug() || undefined,
+    stream: ({ params: slug }) =>
+      isLegacyId(slug)
+        ? this.moveService.getOneMove({ id: Number(slug) })
+        : this.moveService.getMoveByName(slug),
   });
 
   protected readonly loading = this.moveResource.isLoading;
@@ -70,10 +74,16 @@ export class MoveDetail {
       }
       const move = this.move();
       if (move) {
-        this.seo.setPage(
-          `${displayName(move.name)}: power, accuracy and effect`,
-          describeMove(move),
-        );
+        this.seo.setPage(moveTitle(move), describeMove(move));
+      }
+    });
+
+    // An old numeric link: once the move is known, move to its name URL without adding a
+    // history entry.
+    effect(() => {
+      const move = this.move();
+      if (move && isLegacyId(this.slug())) {
+        void this.router.navigateByUrl(`${MOVE_PAGE_PATH}${move.name}`, { replaceUrl: true });
       }
     });
   }
@@ -115,17 +125,4 @@ export class MoveDetail {
       },
     ];
   });
-}
-
-function describeMove(move: MoveRead): string {
-  const numbers = [
-    move.power ? `power ${move.power}` : null,
-    move.accuracy ? `accuracy ${move.accuracy}%` : null,
-    `${move.pp} PP`,
-  ]
-    .filter((part) => part !== null)
-    .join(', ');
-  const effectText = move.shortEffect || move.flavorText || '';
-
-  return `${displayName(move.name)}: ${displayName(move.type.name)}-type ${move.category.toLowerCase()} move. ${numbers.charAt(0).toUpperCase()}${numbers.slice(1)}. ${effectText}`;
 }

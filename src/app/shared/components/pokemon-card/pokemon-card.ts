@@ -21,7 +21,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 export class PokemonCard {
   readonly pokemon = input.required<SpeciesSummary>();
 
-  protected readonly link = computed(() => ['/pokedex/pokemon', this.pokemon().id]);
+  protected readonly link = computed(() => ['/pokedex/pokemon', this.pokemon().name]);
 
   protected readonly types = computed<TypeRead[]>(() => {
     const { primaryType, secondaryType } = this.pokemon();

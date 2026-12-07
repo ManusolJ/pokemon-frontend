@@ -24,7 +24,7 @@ export const POKEDEX_ROUTES: Routes = [
           ),
       },
       {
-        path: 'pokemon/:id',
+        path: 'pokemon/:name',
         title: 'Pokémon',
         loadComponent: () =>
           import('@features/pokedex/components/detail/pokemon-detail/pokemon-detail').then(
@@ -86,7 +86,7 @@ export const POKEDEX_ROUTES: Routes = [
           ),
       },
       {
-        path: 'moves/:id',
+        path: 'moves/:name',
         title: 'Move',
         loadComponent: () =>
           import('@features/pokedex/components/detail/move-detail/move-detail').then(

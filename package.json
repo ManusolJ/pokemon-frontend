@@ -6,6 +6,8 @@
     "start": "ng serve",
     "build": "ng build",
     "test": "ng test",
+    "test:worker": "tsc -p worker/tsconfig.json && vitest run --config worker/vitest.config.ts",
+    "types:worker": "wrangler types worker/worker-configuration.d.ts",
     "lint": "ng lint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

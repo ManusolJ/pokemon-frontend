@@ -2,14 +2,7 @@ import { DOCUMENT, inject, Injectable } from '@angular/core';
 
 import { Meta, Title } from '@angular/platform-browser';
 
-export const SITE_NAME = 'PokeTeam Builder';
-export const SITE_ORIGIN = 'https://pokemon-team-builder.com';
-
-const DEFAULT_TITLE = `${SITE_NAME} - Competitive Team Builder & Pokédex`;
-export const DEFAULT_DESCRIPTION =
-  'Build competitive Pokémon teams with full EV and IV spreads, analyse type coverage and roles, and browse a complete Pokédex of 1,025 species and 919 moves.';
-
-const MAX_DESCRIPTION_LENGTH = 160;
+import { DEFAULT_DESCRIPTION, pageDescription, pageTitle, SITE_ORIGIN } from './seo-text';
 
 @Injectable({ providedIn: 'root' })
 export class SeoService {
@@ -18,15 +11,15 @@ export class SeoService {
   private readonly document = inject(DOCUMENT);
 
   setPage(title: string | null, description: string = DEFAULT_DESCRIPTION): void {
-    const pageTitle = title ? `${title} · ${SITE_NAME}` : DEFAULT_TITLE;
-    const pageDescription = truncate(description, MAX_DESCRIPTION_LENGTH);
+    const fullTitle = pageTitle(title);
+    const snippet = pageDescription(description);
 
-    this.title.setTitle(pageTitle);
-    this.meta.updateTag({ name: 'description', content: pageDescription });
-    this.meta.updateTag({ property: 'og:title', content: pageTitle });
-    this.meta.updateTag({ property: 'og:description', content: pageDescription });
-    this.meta.updateTag({ name: 'twitter:title', content: pageTitle });
-    this.meta.updateTag({ name: 'twitter:description', content: pageDescription });
+    this.title.setTitle(fullTitle);
+    this.meta.updateTag({ name: 'description', content: snippet });
+    this.meta.updateTag({ property: 'og:title', content: fullTitle });
+    this.meta.updateTag({ property: 'og:description', content: snippet });
+    this.meta.updateTag({ name: 'twitter:title', content: fullTitle });
+    this.meta.updateTag({ name: 'twitter:description', content: snippet });
   }
 
   setCanonical(path: string): void {
@@ -51,13 +44,4 @@ export class SeoService {
 
     this.meta.removeTag('name="robots"');
   }
-}
-
-function truncate(text: string, max: number): string {
-  const clean = text.replace(/\s+/g, ' ').trim();
-  if (clean.length <= max) {
-    return clean;
-  }
-  const cut = clean.slice(0, max - 1);
-  return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[,.;:]$/, '')}…`;
 }

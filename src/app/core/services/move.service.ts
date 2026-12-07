@@ -4,6 +4,7 @@ import {
   FILTER_ENDPOINT,
   SUMMARY_ENDPOINT,
   POKEMON_ENDPOINT,
+  BY_NAME_ENDPOINT,
 } from '@shared/constants/api.constants';
 
 import { Page } from '@shared/interfaces/api/page.interface';
@@ -26,6 +27,11 @@ const ENDPOINT = 'moves/';
 export class MoveService extends BaseApiService {
   getOneMove(filter: MoveFilter): Observable<MoveRead> {
     return this.post<MoveRead>(`${ENDPOINT}${ID_ENDPOINT}`, filter);
+  }
+
+  /** The move with this PokéAPI slug, e.g. `swords-dance`. Cacheable GET. */
+  getMoveByName(name: string): Observable<MoveRead> {
+    return this.get<MoveRead>(`${ENDPOINT}${BY_NAME_ENDPOINT}/${encodeURIComponent(name)}`);
   }
 
   getMoveCountWithFilter(filter: MoveFilter): Observable<number> {

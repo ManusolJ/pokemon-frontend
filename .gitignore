@@ -54,3 +54,6 @@ Thumbs.db
 
 # Internal working notes, not part of the published repo
 docs/internal
+
+# Wrangler local state
+.wrangler/

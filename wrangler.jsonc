@@ -11,8 +11,16 @@
     "enabled": true,
   },
 
+  // Answers every path that isn't a file: 404s, redirects, Pokédex page tags and the sitemap.
+  // Files (scripts, styles, images, "/") are served from the assets without running it.
+  "main": "worker/index.ts",
+
   "assets": {
     "directory": "dist/pokemon-team-builder/browser/",
-    "not_found_handling": "single-page-application",
+    "binding": "ASSETS",
+  },
+
+  "vars": {
+    "API_ORIGIN": "https://api.pokemon-team-builder.com",
   },
 }

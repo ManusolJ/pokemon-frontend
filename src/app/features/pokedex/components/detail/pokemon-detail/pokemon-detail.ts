@@ -19,9 +19,10 @@ import { TypeBadge } from '@shared/components/type-badge/type-badge';
 import { NameNormalizerPipe } from '@shared/pipes/name-normalizer.pipe';
 
 import { getTypeColor } from '@shared/utils/get-type-color.util';
-import { displayName } from '@shared/utils/display-name.util';
+import { isLegacyId } from '@shared/utils/legacy-id.util';
 
 import { SeoService } from '@core/seo/seo.service';
+import { describePokemon, POKEMON_PAGE_PATH, pokemonTitle } from '@core/seo/seo-text';
 
 import {
   effect,
@@ -41,8 +42,6 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 
 type MoveGroupKey = 'level' | 'tutor' | 'machine';
-
-const POKEDEX_ROUTE = '/pokedex/pokemon/';
 
 const STAT_MAX = 200;
 const GENDER_RATE_DIVISOR = 8;
@@ -86,26 +85,35 @@ export class PokemonDetail {
   private readonly abilityService = inject(AbilityService);
   private readonly seo = inject(SeoService);
 
-  private readonly pokemonId = toSignal(
-    this.route.paramMap.pipe(map((params) => Number(params.get('id')))),
+  /** The species slug from the URL, or an old numeric id until it is redirected. */
+  private readonly slug = toSignal(
+    this.route.paramMap.pipe(map((params) => params.get('name') ?? '')),
+    { initialValue: '' },
   );
 
-  private readonly totalCount = this.speciesService.totalCount;
-
   private readonly pokemonResource = rxResource({
-    params: () => {
-      const id = this.pokemonId();
-      return id == null || Number.isNaN(id) ? undefined : { id };
-    },
-    stream: ({ params }) => this.pokemonService.getOnePokemon(params),
+    params: () => this.slug() || undefined,
+    stream: ({ params: slug }) =>
+      isLegacyId(slug)
+        ? this.pokemonService.getOnePokemon({ id: Number(slug) })
+        : this.pokemonService.getDefaultFormBySpecies(slug),
   });
 
+  private readonly speciesId = computed(() => this.pokemonResource.value()?.species.id);
+
   private readonly speciesResource = rxResource({
-    params: () => {
-      const id = this.pokemonId();
-      return id == null || Number.isNaN(id) ? undefined : { id };
-    },
-    stream: ({ params }) => this.speciesService.getOneSpecies(params),
+    params: () => this.speciesId(),
+    stream: ({ params: id }) => this.speciesService.getOneSpecies({ id }),
+  });
+
+  /** The species just before and after this one in the National Dex, for prev/next links. */
+  private readonly neighboursResource = rxResource({
+    params: () => this.speciesId(),
+    stream: ({ params: id }) =>
+      this.speciesService
+        .getSpeciesSummaryPageWithFilter({ ids: [id - 1, id + 1] }, { page: 0, size: 2 })
+        .pipe(map((page) => page.content)),
+    defaultValue: [],
   });
 
   private readonly abilitiesResource = rxResource({
@@ -185,26 +193,9 @@ export class PokemonDetail {
     return result;
   });
 
-  protected readonly previousPokemonRoute = computed(() => {
-    const id = this.pokemonId();
-    if (id == null || Number.isNaN(id) || id <= 1) {
-      return null;
-    }
+  protected readonly previousPokemonRoute = computed(() => this.neighbourRoute(-1));
 
-    return `${POKEDEX_ROUTE}${id - 1}`;
-  });
-
-  protected readonly nextPokemonRoute = computed<string | null>(() => {
-    const id = this.pokemonId();
-    const max = this.totalCount();
-    if (id == null || Number.isNaN(id)) {
-      return null;
-    }
-    if (max > 0 && id >= max) {
-      return null;
-    }
-    return `${POKEDEX_ROUTE}${id + 1}`;
-  });
+  protected readonly nextPokemonRoute = computed(() => this.neighbourRoute(1));
 
   protected readonly accent = computed(() => getTypeColor(this.pokemon()?.primaryType.name));
 
@@ -284,7 +275,7 @@ export class PokemonDetail {
 
   constructor() {
     effect(() => {
-      this.pokemonId();
+      this.slug();
       this.shiny.set(false);
       this.activeMethods.set(new Set(ALL_MOVE_METHODS));
     });
@@ -296,12 +287,29 @@ export class PokemonDetail {
       }
       const pokemon = this.pokemon();
       if (pokemon) {
-        this.seo.setPage(
-          `${displayName(pokemon.name)}: base stats, abilities and moves`,
-          describePokemon(pokemon),
-        );
+        this.seo.setPage(pokemonTitle(pokemon), describePokemon(pokemon));
       }
     });
+
+    // An old numeric link: once the Pokémon is known, move to its name URL without adding a
+    // history entry.
+    effect(() => {
+      const pokemon = this.pokemon();
+      if (pokemon && isLegacyId(this.slug())) {
+        void this.router.navigateByUrl(`${POKEMON_PAGE_PATH}${pokemon.species.name}`, {
+          replaceUrl: true,
+        });
+      }
+    });
+  }
+
+  private neighbourRoute(offset: number): string | null {
+    const id = this.speciesId();
+    if (id === undefined) {
+      return null;
+    }
+    const neighbour = this.neighboursResource.value().find((species) => species.id === id + offset);
+    return neighbour ? `${POKEMON_PAGE_PATH}${neighbour.name}` : null;
   }
 
   protected toggleMoveMethod(key: MoveGroupKey): void {
@@ -353,26 +361,4 @@ export class PokemonDetail {
   protected getImgUrl(url: string): string {
     return spriteUrl(url);
   }
-}
-
-function describePokemon(pokemon: PokemonRead): string {
-  const types = [pokemon.primaryType, pokemon.secondaryType]
-    .filter((type): type is TypeRead => type !== null)
-    .map((type) => displayName(type.name))
-    .join('/');
-  const stats = [
-    pokemon.baseHp,
-    pokemon.baseAtk,
-    pokemon.baseDef,
-    pokemon.baseSpAtk,
-    pokemon.baseSpDef,
-    pokemon.baseSpeed,
-  ];
-  const total = stats.reduce((sum, stat) => sum + stat, 0);
-  const abilities = [...pokemon.abilities]
-    .sort((a, b) => a.slot - b.slot)
-    .map(({ ability, isHidden }) => displayName(ability.name) + (isHidden ? ' (hidden)' : ''))
-    .join(', ');
-
-  return `${displayName(pokemon.name)}: ${types} type. Base stats ${stats.join('/')} (${total} total). Abilities: ${abilities}. Every move it learns, by level, TM and tutor.`;
 }

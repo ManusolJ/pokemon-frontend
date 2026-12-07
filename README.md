@@ -250,13 +250,23 @@ The alternative - fighting PrimeNG's default theme with `::ng-deep` and specific
   set of variables keeps the two visually consistent and makes a palette change a single-file
   edit.
 
-### SPA routing on the edge
+### Routing and SEO on the edge
 
-The app is served as static assets by a Cloudflare Worker with `assets.not_found_handling`
-set to `single-page-application`, so unknown paths return `index.html` and Angular's router
-resolves them client-side. Deep links work without a server. `workers_dev` and
-`preview_urls` are disabled, so no unintended public URLs exist alongside the production
-domain.
+Files (scripts, styles, images and `/`) are served straight from the Worker's static assets.
+Every other path reaches a small Worker script in `worker/`, which serves the app shell and:
+
+- answers **404** for pages that don't exist, instead of the shell with a 200;
+- redirects old numeric Pokédex URLs (`/pokedex/pokemon/445`), trailing slashes and capitals to
+  the canonical URL (`/pokedex/pokemon/garchomp`) with a 301;
+- writes each Pokédex page's title, description and canonical link into the HTML, so search
+  engines and link previews that don't run JavaScript see them. The text comes from
+  `core/seo/seo-text.ts`, the same functions the app uses in the browser;
+- builds `/sitemap.xml` from the API's catalog index, so every species and move is listed.
+
+Cloudflare doesn't apply `public/_headers` to responses from the Worker, so the Worker sets the
+same security headers itself; a test keeps the two in step. If the API can't be reached, the
+Worker serves the plain shell rather than failing the page. `workers_dev` and `preview_urls` are
+disabled, so no unintended public URLs exist alongside the production domain.
 
 ---
 
@@ -328,7 +338,8 @@ flowchart LR
 ```
 
 Cloudflare installs dependencies, runs the production build and publishes the output as the
-worker's static assets, following `wrangler.jsonc`. The custom domain
+worker's static assets, together with the Worker script in `worker/`, following
+`wrangler.jsonc`. The custom domain
 `pokemon-team-builder.com` is bound to the worker, which provides global CDN distribution
 and automatic HTTPS certificates with no server to maintain.
 
