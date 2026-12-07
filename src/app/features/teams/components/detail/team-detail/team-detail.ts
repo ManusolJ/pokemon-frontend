@@ -197,13 +197,16 @@ export class TeamDetail {
     this.team.set({ ...team, isPublic: !team.isPublic });
 
     this.teamService
-      .patchTeam(team.id, { isPublic: !team.isPublic })
+      .patchTeam(team.id, { isPublic: !team.isPublic, version: team.version })
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         finalize(() => this.visibilityPending.set(false)),
       )
       .subscribe({
-        next: (saved) => this.team.set(saved),
+        next: (saved) => {
+          this.team.set(saved);
+          this.builderState.syncWithServer(saved);
+        },
         error: () => this.team.set(team),
       });
   }
@@ -237,6 +240,7 @@ export class TeamDetail {
       )
       .subscribe((saved) => {
         this.team.set(saved);
+        this.builderState.syncWithServer(saved);
         this.share();
       });
   }
@@ -256,6 +260,7 @@ export class TeamDetail {
       )
       .subscribe({
         next: () => {
+          this.builderState.detachFromSource(team.id);
           this.confirmingDelete.set(false);
           void this.router.navigate([TEAMS_MY_PATH]);
         },

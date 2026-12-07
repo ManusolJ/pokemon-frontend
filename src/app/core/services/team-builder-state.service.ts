@@ -2,6 +2,8 @@ import { TeamDraft } from '@shared/interfaces/team-builder/member/team-draft.int
 import { TeamMember } from '@shared/interfaces/team-builder/member/team-member.interface';
 import { PersistedState } from '@shared/interfaces/team-builder/member/persisted-state.interface';
 
+import { TeamRead } from '@shared/interfaces/pokemon/team/team-read.interface';
+
 import { computed, Injectable, signal } from '@angular/core';
 
 const SLOT_COUNT = 6;
@@ -14,6 +16,7 @@ export class TeamBuilderStateService {
   private readonly _activeIndex = signal<number | null>(null);
   private readonly _members = signal<ReadonlyArray<TeamMember | null>>(emptySlots());
   private readonly _sourceTeamId = signal<number | null>(null);
+  private readonly _sourceTeamVersion = signal<number | null>(null);
 
   readonly teamName = this._teamName.asReadonly();
   readonly isPrivate = this._isPrivate.asReadonly();
@@ -21,6 +24,7 @@ export class TeamBuilderStateService {
   readonly activeIndex = this._activeIndex.asReadonly();
 
   readonly sourceTeamId = this._sourceTeamId.asReadonly();
+  readonly sourceTeamVersion = this._sourceTeamVersion.asReadonly();
 
   readonly activeMember = computed<TeamMember | null>(() => {
     const i = this._activeIndex();
@@ -39,6 +43,7 @@ export class TeamBuilderStateService {
       this._members.set(saved.members);
       this._activeIndex.set(saved.activeIndex);
       this._sourceTeamId.set(saved.sourceTeamId ?? null);
+      this._sourceTeamVersion.set(saved.sourceTeamVersion ?? null);
     }
   }
 
@@ -57,8 +62,38 @@ export class TeamBuilderStateService {
     this.persist();
   }
 
-  markSaved(teamId: number): void {
-    this._sourceTeamId.set(teamId);
+  markSaved(team: Pick<TeamRead, 'id' | 'version'>): void {
+    this._sourceTeamId.set(team.id);
+    this._sourceTeamVersion.set(team.version);
+    this.persist();
+  }
+
+  /**
+   * Called with the server's copy after the draft's source team was changed outside the
+   * builder (visibility toggle, share-link rotation). The draft follows the new visibility and
+   * version, so its next save neither reverts the change nor gets refused as stale.
+   * Teams other than the draft's source are ignored.
+   */
+  syncWithServer(team: Pick<TeamRead, 'id' | 'version' | 'isPublic'>): void {
+    if (this._sourceTeamId() !== team.id) {
+      return;
+    }
+    this._isPrivate.set(!team.isPublic);
+    this._sourceTeamVersion.set(team.version);
+    this.persist();
+  }
+
+  /**
+   * Cuts the draft loose from its saved team, so the next save creates a new one. Used when that
+   * team was deleted, and when the user chooses to keep a draft that conflicts with newer edits.
+   * Pass a team id to detach only if the draft came from that team.
+   */
+  detachFromSource(teamId?: number): void {
+    if (teamId !== undefined && this._sourceTeamId() !== teamId) {
+      return;
+    }
+    this._sourceTeamId.set(null);
+    this._sourceTeamVersion.set(null);
     this.persist();
   }
 
@@ -95,6 +130,7 @@ export class TeamBuilderStateService {
     this._activeIndex.set(null);
     this._members.set(emptySlots());
     this._sourceTeamId.set(null);
+    this._sourceTeamVersion.set(null);
     localStorage.removeItem(STORAGE_KEY);
   }
 
@@ -104,6 +140,7 @@ export class TeamBuilderStateService {
     this._members.set(draft.members);
     this._activeIndex.set(firstFilledIndex(draft.members));
     this._sourceTeamId.set(draft.sourceId);
+    this._sourceTeamVersion.set(draft.sourceVersion);
     this.persist();
   }
 
@@ -114,6 +151,7 @@ export class TeamBuilderStateService {
       members: this._members(),
       activeIndex: this._activeIndex(),
       sourceTeamId: this._sourceTeamId(),
+      sourceTeamVersion: this._sourceTeamVersion(),
     };
 
     try {

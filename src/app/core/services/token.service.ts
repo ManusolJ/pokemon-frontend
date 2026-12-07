@@ -36,6 +36,17 @@ export class TokenService {
     return this.accessToken();
   }
 
+  /**
+   * Re-reads the access token from storage instead of trusting the signal. Another tab may have
+   * just written a new one, and the `storage` event that would update the signal is delivered
+   * asynchronously, so it can still be on its way.
+   */
+  reloadAccessToken(): string | null {
+    const stored = localStorage.getItem(ACCESS_TOKEN_KEY);
+    this.accessToken.set(stored);
+    return stored;
+  }
+
   getRefreshToken(): string | null {
     return localStorage.getItem(REFRESH_TOKEN_KEY);
   }

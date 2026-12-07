@@ -6,4 +6,6 @@ export interface PersistedState {
   readonly activeIndex: number | null;
   readonly members: ReadonlyArray<TeamMember | null>;
   readonly sourceTeamId: number | null;
+  /** Absent in drafts persisted before versioning. */
+  readonly sourceTeamVersion?: number | null;
 }

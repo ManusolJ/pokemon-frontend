@@ -129,6 +129,7 @@ export class TeamHydrationService {
       isPrivate: asDraft ? true : !team.isPublic,
       members: this.padToRoster(members),
       sourceId: asDraft ? null : team.id,
+      sourceVersion: asDraft ? null : team.version,
     };
   }
 

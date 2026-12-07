@@ -140,7 +140,6 @@ export class PrivateTeamList {
     this.searchText.set(value);
   }
 
-
   protected setTab(id: VisibilityTabId): void {
     if (this.activeTab() === id) {
       return;
@@ -196,19 +195,22 @@ export class PrivateTeamList {
     this.replaceItem({ ...team, isPublic: nextIsPublic });
 
     this.teamService
-      .patchTeam(id, { isPublic: nextIsPublic })
+      .patchTeam(id, { isPublic: nextIsPublic, version: team.version })
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         finalize(() => this.setPending(id, false)),
       )
       .subscribe({
-        next: (saved) =>
+        next: (saved) => {
+          this.builderState.syncWithServer(saved);
           this.replaceItem({
             ...team,
             isPublic: saved.isPublic,
             slug: saved.slug,
             updatedAt: saved.updatedAt,
-          }),
+            version: saved.version,
+          });
+        },
         error: () => this.replaceItem(team),
       });
   }
@@ -247,6 +249,7 @@ export class PrivateTeamList {
       )
       .subscribe({
         next: () => {
+          this.builderState.detachFromSource(team.id);
           this.deleteTarget.set(null);
           this.teamResource.reload();
         },

@@ -97,6 +97,16 @@
       <p class="alert alert-danger" role="alert">
         <i class="pi pi-times-circle" aria-hidden="true"></i>{{ message }}
       </p>
+      @if (saveConflict()) {
+        <button
+          type="button"
+          class="btn btn-secondary"
+          [disabled]="saving()"
+          (click)="saveAsNewTeam()"
+        >
+          Save this draft as a new team
+        </button>
+      }
     }
 
     @if (optionsError()) {

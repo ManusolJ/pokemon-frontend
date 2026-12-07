@@ -2,9 +2,9 @@ import { TokenResponse } from '@shared/interfaces/auth/token-response.interface'
 
 import { AuthService } from './auth.service';
 import { TokenService } from './token.service';
-import { TokenRefreshService } from './token-refresh.service';
+import { REFRESH_LOCK_NAME, TokenRefreshService } from './token-refresh.service';
 
-import { Observable, Subject, throwError } from 'rxjs';
+import { defer, firstValueFrom, Observable, of, Subject, throwError } from 'rxjs';
 
 import { TestBed } from '@angular/core/testing';
 
@@ -214,5 +214,106 @@ describe('TokenRefreshService', () => {
       .subscribe({ error: (error) => errors.push(error) });
 
     expect(errors).toHaveLength(1);
+  });
+});
+
+/**
+ * Tabs share one refresh token through localStorage, so two tabs renewing at once would replay
+ * it. The Web Lock serialises them, and a tab that finds the token already rotated adopts the
+ * new pair instead of sending the spent one.
+ */
+describe('TokenRefreshService across tabs', () => {
+  let refreshCalls: number;
+  let storedRefresh: string | null;
+  let storedAccess: string | null;
+  let lockNames: string[];
+
+  /** Runs lock callbacks one after another, like the browser does for a single lock name. */
+  const fakeLocks = {
+    tail: Promise.resolve() as Promise<unknown>,
+    request(name: string, callback: () => Promise<unknown>): Promise<unknown> {
+      lockNames.push(name);
+      const run = this.tail.then(() => callback());
+      this.tail = run.catch(() => undefined);
+      return run;
+    },
+  };
+
+  beforeEach(() => {
+    refreshCalls = 0;
+    lockNames = [];
+    storedRefresh = 'refresh-1';
+    storedAccess = 'access-1';
+    fakeLocks.tail = Promise.resolve();
+
+    Object.defineProperty(navigator, 'locks', { value: fakeLocks, configurable: true });
+
+    const authService = {
+      refreshAccessToken: () =>
+        defer(() => {
+          refreshCalls++;
+          storedRefresh = `refresh-${refreshCalls + 1}`;
+          storedAccess = `access-${refreshCalls + 1}`;
+          return of<TokenResponse>({
+            accessToken: storedAccess,
+            refreshToken: storedRefresh,
+            expiresIn: 900_000,
+          });
+        }),
+    };
+
+    const tokenService = {
+      hasRefreshToken: () => storedRefresh !== null,
+      getRefreshToken: () => storedRefresh,
+      reloadAccessToken: () => storedAccess,
+    };
+
+    TestBed.configureTestingModule({
+      providers: [
+        TokenRefreshService,
+        { provide: AuthService, useValue: authService },
+        { provide: TokenService, useValue: tokenService },
+      ],
+    });
+  });
+
+  afterEach(() => {
+    Reflect.deleteProperty(navigator, 'locks');
+  });
+
+  it('rotates under the shared lock when no other tab got there first', async () => {
+    const token = await firstValueFrom(TestBed.inject(TokenRefreshService).refresh());
+
+    expect(token).toBe('access-2');
+    expect(refreshCalls).toBe(1);
+    expect(lockNames).toEqual([REFRESH_LOCK_NAME]);
+  });
+
+  it('adopts the pair another tab stored while this one waited for the lock', async () => {
+    let releaseOtherTab: () => void = () => undefined;
+    fakeLocks.tail = new Promise<void>((resolve) => (releaseOtherTab = resolve));
+
+    const pending = firstValueFrom(TestBed.inject(TokenRefreshService).refresh());
+
+    storedRefresh = 'rotated-by-other-tab';
+    storedAccess = 'access-from-other-tab';
+    releaseOtherTab();
+
+    expect(await pending).toBe('access-from-other-tab');
+    expect(refreshCalls).toBe(0);
+  });
+
+  it('fails without replaying the token when another tab signed out', async () => {
+    let releaseOtherTab: () => void = () => undefined;
+    fakeLocks.tail = new Promise<void>((resolve) => (releaseOtherTab = resolve));
+
+    const pending = firstValueFrom(TestBed.inject(TokenRefreshService).refresh());
+
+    storedRefresh = null;
+    storedAccess = null;
+    releaseOtherTab();
+
+    await expect(pending).rejects.toThrow('Signed out in another tab');
+    expect(refreshCalls).toBe(0);
   });
 });

@@ -49,6 +49,7 @@ import {
   ChangeDetectionStrategy,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 
 const EMPTY_MOVE_SLOTS: ReadonlyArray<MoveRead | null> = [null, null, null, null];
 
@@ -86,6 +87,8 @@ export class BuilderTab {
 
   protected readonly saving = signal(false);
   protected readonly saveError = signal<string | null>(null);
+  /** The last save was refused because the saved team changed after this draft was loaded. */
+  protected readonly saveConflict = signal(false);
   protected readonly savedTeamId = signal<number | null>(null);
 
   protected readonly teamsMyPath = TEAMS_MY_PATH;
@@ -304,6 +307,7 @@ export class BuilderTab {
   protected resetAll(): void {
     this.state.reset();
     this.saveError.set(null);
+    this.saveConflict.set(false);
     this.savedTeamId.set(null);
   }
 
@@ -327,25 +331,41 @@ export class BuilderTab {
 
     this.saving.set(true);
     this.saveError.set(null);
+    this.saveConflict.set(false);
     this.savedTeamId.set(null);
 
     const sourceId = this.state.sourceTeamId();
+    const update: TeamUpdate = {
+      ...payload,
+      version: this.state.sourceTeamVersion() ?? undefined,
+    };
     const request: Observable<TeamRead> =
       sourceId === null
         ? this.teamService.createTeam(payload)
-        : this.teamService.updateTeam(sourceId, payload satisfies TeamUpdate);
+        : this.teamService.updateTeam(sourceId, update);
 
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (saved) => {
         this.saving.set(false);
-        this.state.markSaved(saved.id);
+        this.state.markSaved(saved);
         this.savedTeamId.set(saved.id);
       },
       error: (error: unknown) => {
         this.saving.set(false);
+        this.saveConflict.set(
+          sourceId !== null &&
+            error instanceof HttpErrorResponse &&
+            error.status === HttpStatusCode.Conflict,
+        );
         this.saveError.set(describeHttpError(error, "Couldn't save the team. Please try again."));
       },
     });
+  }
+
+  /** Keeps a conflicting draft by saving it as a new team instead of over the changed one. */
+  protected saveAsNewTeam(): void {
+    this.state.detachFromSource();
+    this.save();
   }
 
   private toBackendPokemon(member: TeamMember): TeamPokemonCreate {
