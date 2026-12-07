@@ -1,14 +1,12 @@
 import { environment } from '@environments/environment';
 
-import { AuthService } from '@core/services/auth.service';
 import { TokenService } from '@core/services/token.service';
+import { SessionExpiryService } from '@core/services/session-expiry.service';
 import { TokenRefreshService } from '@core/services/token-refresh.service';
 
-import { catchError, switchMap, throwError } from 'rxjs';
+import { catchError, of, switchMap, throwError } from 'rxjs';
 
 import { inject } from '@angular/core';
-
-import { Router } from '@angular/router';
 
 import {
   HttpRequest,
@@ -18,9 +16,8 @@ import {
 } from '@angular/common/http';
 
 export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
-  const router = inject(Router);
-  const authService = inject(AuthService);
   const tokenService = inject(TokenService);
+  const sessionExpiry = inject(SessionExpiryService);
   const refreshService = inject(TokenRefreshService);
 
   if (!req.url.startsWith(environment.apiUrl) || req.url.includes('/auth/')) {
@@ -34,7 +31,7 @@ export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
   }
 
   if (tokenService.willExpireSoon() && tokenService.hasRefreshToken()) {
-    return refreshAndRetry(req, next, refreshService, authService, router);
+    return refreshAndRetry(req, next, refreshService, sessionExpiry);
   }
 
   return next(addToken(req, token)).pipe(
@@ -42,7 +39,7 @@ export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
       const unauthorized = error instanceof HttpErrorResponse && error.status === 401;
 
       if (unauthorized && tokenService.hasRefreshToken()) {
-        return refreshAndRetry(req, next, refreshService, authService, router);
+        return refreshAndRetry(req, next, refreshService, sessionExpiry);
       }
 
       return throwError(() => error);
@@ -58,22 +55,27 @@ function addToken(req: HttpRequest<unknown>, token: string) {
   });
 }
 
+/**
+ * Renews the session and sends the request with the new token. When the API refuses to renew,
+ * the session is over: it is ended once, and the request goes out without a token, so a public
+ * read still succeeds and a private one fails with 401. A network or server failure leaves the
+ * session as it is and passes the error on.
+ */
 function refreshAndRetry(
   req: HttpRequest<unknown>,
   next: HttpHandlerFn,
   refreshService: TokenRefreshService,
-  authService: AuthService,
-  router: Router,
+  sessionExpiry: SessionExpiryService,
 ) {
   return refreshService.refresh().pipe(
     catchError((error: unknown) => {
-      if (!isTransient(error)) {
-        authService.signOut();
-        void router.navigate(['/auth/login'], { queryParams: { redirectTo: router.url } });
+      if (isTransient(error)) {
+        return throwError(() => error);
       }
-      return throwError(() => error);
+      sessionExpiry.end();
+      return of(null);
     }),
-    switchMap((accessToken) => next(addToken(req, accessToken))),
+    switchMap((accessToken) => next(accessToken === null ? req : addToken(req, accessToken))),
   );
 }
 
