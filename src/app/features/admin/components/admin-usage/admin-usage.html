@@ -1,0 +1,174 @@
+<section class="flex flex-col gap-6 py-6">
+  <header class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h1 class="page-title">Usage</h1>
+      <p class="mt-1 text-sm text-muted">
+        Counted from the app's own data, in UTC days. Page visits and traffic sources are in
+        Cloudflare Web Analytics.
+      </p>
+    </div>
+
+    <div class="segmented" role="group" aria-label="Time window">
+      @for (window of windows; track window) {
+        <button
+          type="button"
+          class="segmented-item"
+          [attr.aria-pressed]="days() === window"
+          (click)="days.set(window)"
+        >
+          {{ window }} days
+        </button>
+      }
+    </div>
+  </header>
+
+  @if (error()) {
+    <div class="alert alert-danger" role="alert">
+      <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+      Couldn't load the usage figures.
+      <button type="button" class="btn btn-ghost btn-sm" (click)="reload()">Try again</button>
+    </div>
+  } @else if (stats(); as s) {
+    <div class="tiles" [attr.aria-busy]="loading()">
+      <div class="card tile">
+        <span class="tile-label">Accounts</span>
+        <span class="tile-value tabular">{{ s.totals.users | number }}</span>
+      </div>
+      <div class="card tile">
+        <span class="tile-label">Signed in, last 24 h</span>
+        <span class="tile-value tabular">{{ s.activeUsers1d | number }}</span>
+      </div>
+      <div class="card tile">
+        <span class="tile-label">Signed in, last 7 days</span>
+        <span class="tile-value tabular">{{ s.activeUsers7d | number }}</span>
+      </div>
+      <div class="card tile">
+        <span class="tile-label">Teams</span>
+        <span class="tile-value tabular">{{ s.totals.teams | number }}</span>
+        <span class="tile-note">{{ s.totals.publicTeams | number }} public</span>
+      </div>
+      <div class="card tile">
+        <span class="tile-label">Teams edited, last {{ s.days }} days</span>
+        <span class="tile-value tabular">{{ s.teamsEdited | number }}</span>
+      </div>
+      <div class="card tile">
+        <span class="tile-label">Likes</span>
+        <span class="tile-value tabular">{{ s.totals.likes | number }}</span>
+      </div>
+    </div>
+
+    <div class="charts">
+      @for (chart of charts(); track chart.metric) {
+        <figure class="card chart">
+          <figcaption class="flex items-baseline justify-between gap-2">
+            <span class="section-title">{{ chart.title }}</span>
+            <span class="text-sm text-muted">
+              <span class="tabular font-semibold text-content">{{ chart.total | number }}</span>
+              in {{ s.days }} days
+            </span>
+          </figcaption>
+          <div class="bars" role="img" [attr.aria-label]="chart.title + ' per day'">
+            @for (bar of chart.bars; track bar.day) {
+              <div class="bar-slot" [title]="bar.label">
+                <div class="bar" [style.height.%]="bar.height" [class.bar--zero]="!bar.value"></div>
+              </div>
+            }
+          </div>
+          @if (chart.bars.length; as count) {
+            <div class="flex justify-between text-xs text-subtle">
+              <span>{{ formatDay(chart.bars[0].day) }}</span>
+              <span>{{ formatDay(chart.bars[count - 1].day) }}</span>
+            </div>
+          }
+        </figure>
+      }
+    </div>
+
+    <details class="card p-4">
+      <summary class="cursor-pointer text-sm font-semibold text-content">
+        Daily figures as a table
+      </summary>
+      <div class="mt-3 overflow-x-auto">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">Day</th>
+              <th scope="col" class="num">Registrations</th>
+              <th scope="col" class="num">Teams created</th>
+              <th scope="col" class="num">Likes</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of s.daily; track row.day) {
+              <tr>
+                <td>{{ formatDay(row.day) }}</td>
+                <td class="num tabular">{{ row.registrations }}</td>
+                <td class="num tabular">{{ row.teamsCreated }}</td>
+                <td class="num tabular">{{ row.likes }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </details>
+
+    <div class="lists">
+      <section class="card p-4" aria-labelledby="top-pokemon-heading">
+        <h2 id="top-pokemon-heading" class="section-title">Most used Pokémon</h2>
+        <p class="text-xs text-muted">Across all teams, public and private.</p>
+        @if (s.topPokemon.length === 0) {
+          <p class="mt-3 text-sm text-muted">No teams yet.</p>
+        } @else {
+          <table class="table mt-3">
+            <thead>
+              <tr>
+                <th scope="col">Pokémon</th>
+                <th scope="col" class="num">Teams</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (entry of s.topPokemon; track entry.pokemonId) {
+                <tr>
+                  <td>{{ displayName(entry.name) }}</td>
+                  <td class="num tabular">{{ entry.teams | number }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </section>
+
+      <section class="card p-4" aria-labelledby="missed-heading">
+        <h2 id="missed-heading" class="section-title">Searches that found nothing</h2>
+        <p class="text-xs text-muted">
+          Name-only catalog searches in the last {{ s.days }} days. Only the term and a count are
+          kept.
+        </p>
+        @if (s.missedSearches.length === 0) {
+          <p class="mt-3 text-sm text-muted">None recorded.</p>
+        } @else {
+          <table class="table mt-3">
+            <thead>
+              <tr>
+                <th scope="col">Term</th>
+                <th scope="col">Where</th>
+                <th scope="col" class="num">Times</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (entry of s.missedSearches; track entry.resource + entry.term) {
+                <tr>
+                  <td class="font-semibold text-content">{{ entry.term }}</td>
+                  <td class="text-muted">{{ entry.resource }}</td>
+                  <td class="num tabular">{{ entry.count | number }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </section>
+    </div>
+  } @else if (loading()) {
+    <p class="text-sm text-muted" aria-busy="true">Loading usage…</p>
+  }
+</section>

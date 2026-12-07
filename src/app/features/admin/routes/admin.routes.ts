@@ -12,6 +12,13 @@ export const ADMIN_ROUTES: Routes = [
         redirectTo: 'users',
       },
       {
+        path: 'usage',
+        loadComponent: () =>
+          import('@features/admin/components/admin-usage/admin-usage').then(
+            (mod) => mod.AdminUsage,
+          ),
+      },
+      {
         path: 'users',
         loadComponent: () =>
           import('@features/admin/components/user-list/user-list').then((mod) => mod.UserList),

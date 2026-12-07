@@ -1,5 +1,5 @@
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https://sprites.pokemon-team-builder.com data:; font-src 'self'; connect-src 'self' https://api.pokemon-team-builder.com; frame-ancestors 'none'; form-action 'self'; base-uri 'self'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' https://sprites.pokemon-team-builder.com data:; font-src 'self'; connect-src 'self' https://api.pokemon-team-builder.com https://cloudflareinsights.com; frame-ancestors 'none'; form-action 'self'; base-uri 'self'; object-src 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=()
@@ -18,5 +18,9 @@
   Cache-Control: no-cache
 
 /theme-init.js
+  ! Cache-Control
+  Cache-Control: no-cache
+
+/analytics-init.js
   ! Cache-Control
   Cache-Control: no-cache

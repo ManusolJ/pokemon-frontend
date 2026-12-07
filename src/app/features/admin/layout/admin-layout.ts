@@ -15,6 +15,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 })
 export class AdminLayout {
   protected readonly tabs: readonly NavItem[] = [
+    { label: 'Usage', path: 'usage', icon: 'pi-chart-bar' },
     { label: 'Users', path: 'users', icon: 'pi-users' },
     { label: 'Seed', path: 'seed', icon: 'pi-database' },
     { label: 'Logs', path: 'logs', icon: 'pi-history' },
