@@ -1,4 +1,5 @@
 import { TeamDraft } from '@shared/interfaces/team-builder/member/team-draft.interface';
+import { TeamMember } from '@shared/interfaces/team-builder/member/team-member.interface';
 
 import { TeamBuilderStateService } from './team-builder-state.service';
 
@@ -82,5 +83,62 @@ describe('TeamBuilderStateService', () => {
 
     expect(service().sourceTeamId()).toBe(7);
     expect(service().sourceTeamVersion()).toBeNull();
+  });
+
+  describe('unsaved work', () => {
+    const member = { name: 'pikachu' } as TeamMember;
+
+    it('is none for a saved team just opened, and some once it is edited', () => {
+      const state = service();
+      state.loadFromTeam(draftOf(7, 2));
+      expect(state.hasUnsavedChanges()).toBe(false);
+
+      state.addMember(0, member);
+      expect(state.hasUnsavedChanges()).toBe(true);
+    });
+
+    it('counts a copied or new team as unsaved until it is saved', () => {
+      const state = service();
+      state.loadFromTeam({
+        ...draftOf(null, null),
+        members: [member, null, null, null, null, null],
+      });
+      expect(state.hasUnsavedChanges()).toBe(true);
+
+      state.markSaved({ id: 9, version: 0 }, state.snapshot());
+      expect(state.hasUnsavedChanges()).toBe(false);
+    });
+
+    it('ignores a save that finishes after another draft was loaded', () => {
+      const state = service();
+      state.setTeamName('First');
+      const startedAt = state.snapshot();
+
+      state.loadFromTeam(draftOf(7, 2));
+      state.markSaved({ id: 9, version: 0 }, startedAt);
+
+      expect(state.sourceTeamId()).toBe(7);
+      expect(state.sourceTeamVersion()).toBe(2);
+    });
+
+    it('keeps edits made during a save marked unsaved', () => {
+      const state = service();
+      state.setTeamName('First');
+      const startedAt = state.snapshot();
+
+      state.setTeamName('First, renamed');
+      state.markSaved({ id: 9, version: 0 }, startedAt);
+
+      expect(state.sourceTeamId()).toBe(9);
+      expect(state.hasUnsavedChanges()).toBe(true);
+    });
+
+    it('survives a reload', () => {
+      service().setTeamName('Draft');
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({ providers: [TeamBuilderStateService] });
+
+      expect(service().hasUnsavedChanges()).toBe(true);
+    });
   });
 });

@@ -1,5 +1,4 @@
 import { TEAMS_MY_PATH } from '@shared/constants/teams.constants';
-import { describeHttpError } from '@shared/utils/http-error.util';
 import { displayName as toDisplayName } from '@shared/utils/display-name.util';
 
 import { LEVEL_MAX } from '@shared/constants/stat.constants';
@@ -8,7 +7,6 @@ import { MAX_TEAM_NAME_LENGTH } from '@shared/constants/teams.constants';
 import { ItemRead } from '@shared/interfaces/pokemon/item/item-read.interface';
 import { MoveRead } from '@shared/interfaces/pokemon/move/move-read.interface';
 import { TeamCreate } from '@shared/interfaces/pokemon/team/team-create.interface';
-import { TeamUpdate } from '@shared/interfaces/pokemon/team/team-update.interface';
 import { NatureRead } from '@shared/interfaces/pokemon/nature/nature-read.interface';
 import { ItemSummary } from '@shared/interfaces/pokemon/item/item-summary.interface';
 import { PokemonRead } from '@shared/interfaces/pokemon/pokemon/pokemon-read.interface';
@@ -18,8 +16,8 @@ import { AbilitySummary } from '@shared/interfaces/pokemon/ability/ability-summa
 import { TeamPokemonCreate } from '@shared/interfaces/pokemon/team/team-pokemon-create.interface';
 
 import { AuthService } from '@core/services/auth.service';
-import { TeamService } from '@core/services/team.service';
 import { TypeService } from '@core/services/type.service';
+import { TeamBuilderSaveService } from '@core/services/team-builder-save.service';
 import { TeamBuilderStateService } from '@core/services/team-builder-state.service';
 
 import { TeamGrid } from '@features/team-builder/components/team-grid/team-grid';
@@ -34,11 +32,7 @@ import { PokemonPicker } from '@features/team-builder/modals/pokemon-picker/poke
 
 import { emptyEvs, maxIvs } from '@shared/utils/stats.util';
 
-import { Observable } from 'rxjs';
-
-import { TeamRead } from '@shared/interfaces/pokemon/team/team-read.interface';
-
-import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { rxResource } from '@angular/core/rxjs-interop';
 
 import {
   inject,
@@ -49,7 +43,6 @@ import {
   ChangeDetectionStrategy,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 
 const EMPTY_MOVE_SLOTS: ReadonlyArray<MoveRead | null> = [null, null, null, null];
 
@@ -73,8 +66,8 @@ const EMPTY_MOVE_SLOTS: ReadonlyArray<MoveRead | null> = [null, null, null, null
 export class BuilderTab {
   private readonly destroyRef = inject(DestroyRef);
   private readonly authService = inject(AuthService);
-  private readonly teamService = inject(TeamService);
   private readonly typeService = inject(TypeService);
+  private readonly saver = inject(TeamBuilderSaveService);
   protected readonly state = inject(TeamBuilderStateService);
 
   protected readonly movePickerSlot = signal<number | null>(null);
@@ -85,11 +78,10 @@ export class BuilderTab {
 
   protected readonly maxTeamNameLength = MAX_TEAM_NAME_LENGTH;
 
-  protected readonly saving = signal(false);
-  protected readonly saveError = signal<string | null>(null);
-  /** The last save was refused because the saved team changed after this draft was loaded. */
-  protected readonly saveConflict = signal(false);
-  protected readonly savedTeamId = signal<number | null>(null);
+  protected readonly saving = this.saver.saving;
+  protected readonly saveError = this.saver.error;
+  protected readonly saveConflict = this.saver.conflict;
+  protected readonly savedTeamId = this.saver.savedTeamId;
 
   protected readonly teamsMyPath = TEAMS_MY_PATH;
 
@@ -173,6 +165,11 @@ export class BuilderTab {
   });
 
   protected readonly canSave = computed(() => !this.saving() && this.saveBlocker() === null);
+
+  constructor() {
+    // A save still running keeps its result for when the user comes back to the builder.
+    this.destroyRef.onDestroy(() => this.saver.clearOutcome());
+  }
 
   protected onSlotAdd(teamSlot: number): void {
     this.pokemonPickerSlot.set(teamSlot);
@@ -306,9 +303,7 @@ export class BuilderTab {
 
   protected resetAll(): void {
     this.state.reset();
-    this.saveError.set(null);
-    this.saveConflict.set(false);
-    this.savedTeamId.set(null);
+    this.saver.clearOutcome();
   }
 
   protected setPrivate(isPrivate: boolean): void {
@@ -329,37 +324,7 @@ export class BuilderTab {
         .map((m) => this.toBackendPokemon(m)),
     };
 
-    this.saving.set(true);
-    this.saveError.set(null);
-    this.saveConflict.set(false);
-    this.savedTeamId.set(null);
-
-    const sourceId = this.state.sourceTeamId();
-    const update: TeamUpdate = {
-      ...payload,
-      version: this.state.sourceTeamVersion() ?? undefined,
-    };
-    const request: Observable<TeamRead> =
-      sourceId === null
-        ? this.teamService.createTeam(payload)
-        : this.teamService.updateTeam(sourceId, update);
-
-    request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (saved) => {
-        this.saving.set(false);
-        this.state.markSaved(saved);
-        this.savedTeamId.set(saved.id);
-      },
-      error: (error: unknown) => {
-        this.saving.set(false);
-        this.saveConflict.set(
-          sourceId !== null &&
-            error instanceof HttpErrorResponse &&
-            error.status === HttpStatusCode.Conflict,
-        );
-        this.saveError.set(describeHttpError(error, "Couldn't save the team. Please try again."));
-      },
-    });
+    this.saver.save(payload);
   }
 
   /** Keeps a conflicting draft by saving it as a new team instead of over the changed one. */

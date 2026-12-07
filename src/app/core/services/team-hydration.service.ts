@@ -25,9 +25,32 @@ export class TeamHydrationService {
   private readonly teamService = inject(TeamService);
   private readonly pokemonService = inject(PokemonService);
 
+  /**
+   * Builds a builder draft from a saved team. The team only embeds names and ids, so the full
+   * Pokémon (stats, abilities) and moves are fetched in one batch request each, not one per id.
+   */
   hydrate(team: TeamRead, { asDraft = false } = {}): Observable<TeamDraft> {
-    return forkJoin(team.pokemon.map((member) => this.hydrateMember(member))).pipe(
-      map((members) => this.toDraft(team, members, asDraft)),
+    if (team.pokemon.length === 0) {
+      return of(this.toDraft(team, [], asDraft));
+    }
+
+    const pokemonIds = unique(team.pokemon.map((member) => member.pokemon.id));
+    const moveIds = unique(team.pokemon.flatMap((member) => member.moves.map((m) => m.move.id)));
+
+    return forkJoin({
+      pokemon: this.fetchPokemon(pokemonIds),
+      moves: this.fetchMoves(moveIds),
+    }).pipe(
+      map(({ pokemon, moves }) => {
+        const members = team.pokemon.map((member) => {
+          const read = pokemon.get(member.pokemon.id);
+          if (!read) {
+            throw new Error(`Pokémon ${member.pokemon.id} is no longer in the catalog.`);
+          }
+          return this.toMember(read, member, moves);
+        });
+        return this.toDraft(team, members, asDraft);
+      }),
     );
   }
 
@@ -43,24 +66,25 @@ export class TeamHydrationService {
       .pipe(switchMap((team) => this.hydrate(team, { asDraft: true })));
   }
 
-  private hydrateMember(member: TeamPokemonRead): Observable<TeamMember> {
-    return forkJoin({
-      pokemon: this.pokemonService.getOnePokemon({ id: member.pokemon.id }),
-      moves: this.hydrateMoves(member.moves),
-    }).pipe(map(({ pokemon, moves }) => this.toMember(pokemon, member, moves)));
+  private fetchPokemon(ids: readonly number[]): Observable<ReadonlyMap<number, PokemonRead>> {
+    return this.pokemonService
+      .getPokemonPageWithFilter({ ids }, { page: 0, size: ids.length })
+      .pipe(map((page) => byId(page.content)));
   }
 
-  private hydrateMoves(slots: readonly TeamPokemonMoveEmbed[]): Observable<readonly MoveRead[]> {
-    if (slots.length === 0) {
-      return of([]);
+  private fetchMoves(ids: readonly number[]): Observable<ReadonlyMap<number, MoveRead>> {
+    if (ids.length === 0) {
+      return of(new Map<number, MoveRead>());
     }
-    return forkJoin(slots.map((slot) => this.moveService.getOneMove({ id: slot.move.id })));
+    return this.moveService
+      .getMovePageWithFilter({ ids }, { page: 0, size: ids.length })
+      .pipe(map((page) => byId(page.content)));
   }
 
   private toMember(
     pokemon: PokemonRead,
     source: TeamPokemonRead,
-    hydratedMoves: readonly MoveRead[],
+    moves: ReadonlyMap<number, MoveRead>,
   ): TeamMember {
     return {
       baseStats: {
@@ -104,21 +128,21 @@ export class TeamHydrationService {
         specialDefense: source.ivSpDef,
         speed: source.ivSpeed,
       },
-      moves: this.toMoveSlots(source.moves, hydratedMoves),
+      moves: this.toMoveSlots(source.moves, moves),
     };
   }
 
   private toMoveSlots(
     sources: readonly TeamPokemonMoveEmbed[],
-    hydrated: readonly MoveRead[],
+    moves: ReadonlyMap<number, MoveRead>,
   ): ReadonlyArray<MoveRead | null> {
     const slots: Array<MoveRead | null> = Array.from({ length: MAX_MOVES_PER_MEMBER }, () => null);
-    sources.forEach((slot, index) => {
+    sources.forEach((slot) => {
       const position = slot.slotPosition - 1;
       if (position < 0 || position >= MAX_MOVES_PER_MEMBER) {
         return;
       }
-      slots[position] = hydrated[index] ?? null;
+      slots[position] = moves.get(slot.move.id) ?? null;
     });
     return slots;
   }
@@ -142,4 +166,12 @@ export class TeamHydrationService {
     });
     return slots;
   }
+}
+
+function unique(ids: readonly number[]): number[] {
+  return [...new Set(ids)];
+}
+
+function byId<T extends { id: number }>(items: readonly T[]): ReadonlyMap<number, T> {
+  return new Map(items.map((item) => [item.id, item]));
 }

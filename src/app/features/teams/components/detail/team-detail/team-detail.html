@@ -231,5 +231,12 @@
         </div>
       </app-modal>
     }
+
+    <app-replace-draft-modal
+      [open]="confirmingReplace()"
+      [teamName]="currentTeam.name"
+      (confirmed)="confirmReplace()"
+      (cancelled)="confirmingReplace.set(false)"
+    />
   </article>
 }

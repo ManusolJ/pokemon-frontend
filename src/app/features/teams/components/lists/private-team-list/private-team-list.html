@@ -112,3 +112,10 @@
     </button>
   </div>
 </app-modal>
+
+<app-replace-draft-modal
+  [open]="replaceTarget() !== null"
+  [teamName]="replaceTarget()?.name ?? ''"
+  (confirmed)="confirmReplace()"
+  (cancelled)="replaceTarget.set(null)"
+/>

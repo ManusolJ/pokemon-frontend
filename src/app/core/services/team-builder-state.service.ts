@@ -9,6 +9,12 @@ import { computed, Injectable, signal } from '@angular/core';
 const SLOT_COUNT = 6;
 const STORAGE_KEY = 'teamBuilderState';
 
+/** Identifies the draft as it was when a save started; see {@link TeamBuilderStateService.snapshot}. */
+export interface DraftSnapshot {
+  readonly draftId: number;
+  readonly revision: number;
+}
+
 @Injectable({ providedIn: 'root' })
 export class TeamBuilderStateService {
   private readonly _teamName = signal('');
@@ -17,6 +23,12 @@ export class TeamBuilderStateService {
   private readonly _members = signal<ReadonlyArray<TeamMember | null>>(emptySlots());
   private readonly _sourceTeamId = signal<number | null>(null);
   private readonly _sourceTeamVersion = signal<number | null>(null);
+  private readonly _unsaved = signal(false);
+
+  /** Changes whenever a different draft is loaded or the builder is reset. */
+  private draftId = 0;
+  /** Changes on every edit to the draft's content. */
+  private revision = 0;
 
   readonly teamName = this._teamName.asReadonly();
   readonly isPrivate = this._isPrivate.asReadonly();
@@ -35,6 +47,14 @@ export class TeamBuilderStateService {
     () => this._members().some((m) => m !== null) || this._teamName() !== '' || !this._isPrivate(),
   );
 
+  /**
+   * The draft holds work that exists nowhere else: edits since it was loaded or last saved, or
+   * a new team never saved. Replacing such a draft loses that work, so callers ask first.
+   */
+  readonly hasUnsavedChanges = computed(
+    () => this._unsaved() && (this._members().some((m) => m !== null) || this._teamName() !== ''),
+  );
+
   constructor() {
     const saved = loadState();
     if (saved) {
@@ -44,27 +64,46 @@ export class TeamBuilderStateService {
       this._activeIndex.set(saved.activeIndex);
       this._sourceTeamId.set(saved.sourceTeamId ?? null);
       this._sourceTeamVersion.set(saved.sourceTeamVersion ?? null);
+      // Drafts stored before this flag existed: a draft with no saved team is unsaved work.
+      this._unsaved.set(saved.unsaved ?? saved.sourceTeamId == null);
     }
   }
 
   setTeamName(name: string): void {
     this._teamName.set(name);
-    this.persist();
+    this.touch();
   }
 
   togglePrivate(): void {
     this._isPrivate.update((v) => !v);
-    this.persist();
+    this.touch();
   }
 
   setPrivate(isPrivate: boolean): void {
     this._isPrivate.set(isPrivate);
-    this.persist();
+    this.touch();
   }
 
-  markSaved(team: Pick<TeamRead, 'id' | 'version'>): void {
+  /** Taken when a save starts and handed back to {@link markSaved} when it finishes. */
+  snapshot(): DraftSnapshot {
+    return { draftId: this.draftId, revision: this.revision };
+  }
+
+  /**
+   * Records a finished save. With the snapshot taken when the save started:
+   * - if another draft was loaded (or the builder reset) meanwhile, the save is ignored, so the
+   *   new draft is not tied to the old team;
+   * - if the draft was edited meanwhile, it is tied to the saved team but stays unsaved.
+   */
+  markSaved(team: Pick<TeamRead, 'id' | 'version'>, startedAt?: DraftSnapshot): void {
+    if (startedAt && startedAt.draftId !== this.draftId) {
+      return;
+    }
     this._sourceTeamId.set(team.id);
     this._sourceTeamVersion.set(team.version);
+    if (!startedAt || startedAt.revision === this.revision) {
+      this._unsaved.set(false);
+    }
     this.persist();
   }
 
@@ -94,6 +133,8 @@ export class TeamBuilderStateService {
     }
     this._sourceTeamId.set(null);
     this._sourceTeamVersion.set(null);
+    // The draft is no longer stored anywhere but here.
+    this._unsaved.set(true);
     this.persist();
   }
 
@@ -105,14 +146,14 @@ export class TeamBuilderStateService {
   addMember(slot: number, member: TeamMember): void {
     this._members.update((arr) => arr.map((m, i) => (i === slot ? member : m)));
     this._activeIndex.set(slot);
-    this.persist();
+    this.touch();
   }
 
   updateActiveMember(updated: TeamMember): void {
     const i = this._activeIndex();
     if (i === null) return;
     this._members.update((arr) => arr.map((m, idx) => (idx === i ? updated : m)));
-    this.persist();
+    this.touch();
   }
 
   removeMember(slot: number): void {
@@ -121,7 +162,7 @@ export class TeamBuilderStateService {
       const next = this._members().findIndex((m) => m !== null);
       this._activeIndex.set(next === -1 ? null : next);
     }
-    this.persist();
+    this.touch();
   }
 
   reset(): void {
@@ -131,6 +172,8 @@ export class TeamBuilderStateService {
     this._members.set(emptySlots());
     this._sourceTeamId.set(null);
     this._sourceTeamVersion.set(null);
+    this._unsaved.set(false);
+    this.draftId++;
     localStorage.removeItem(STORAGE_KEY);
   }
 
@@ -141,6 +184,15 @@ export class TeamBuilderStateService {
     this._activeIndex.set(firstFilledIndex(draft.members));
     this._sourceTeamId.set(draft.sourceId);
     this._sourceTeamVersion.set(draft.sourceVersion);
+    // A copy of someone else's team (no source) is new work until saved.
+    this._unsaved.set(draft.sourceId === null);
+    this.draftId++;
+    this.persist();
+  }
+
+  private touch(): void {
+    this.revision++;
+    this._unsaved.set(true);
     this.persist();
   }
 
@@ -152,6 +204,7 @@ export class TeamBuilderStateService {
       activeIndex: this._activeIndex(),
       sourceTeamId: this._sourceTeamId(),
       sourceTeamVersion: this._sourceTeamVersion(),
+      unsaved: this._unsaved(),
     };
 
     try {

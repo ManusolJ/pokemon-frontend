@@ -1,5 +1,7 @@
 export interface PokemonFilter {
   id?: number;
+  /** Batch lookup by id; at most 100 per request. */
+  ids?: readonly number[];
   name?: string;
   nameExact?: string;
   primaryTypeId?: number;

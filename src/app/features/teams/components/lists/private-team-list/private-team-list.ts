@@ -25,6 +25,7 @@ import { Modal } from '@shared/components/modal/modal';
 import { debouncedText } from '@shared/utils/debounced-text.util';
 
 import { PrivateTeamCard } from '@features/teams/components/private-team-card/private-team-card';
+import { ReplaceDraftModal } from '@features/teams/components/replace-draft-modal/replace-draft-modal';
 
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
@@ -60,7 +61,7 @@ const VISIBILITY_TABS: readonly VisibilityTab[] = [
 ];
 
 @Component({
-  imports: [ListShell, PrivateTeamCard, Modal, RouterLink],
+  imports: [ListShell, PrivateTeamCard, Modal, ReplaceDraftModal, RouterLink],
   selector: 'app-private-team-list',
   styleUrl: './private-team-list.css',
   templateUrl: './private-team-list.html',
@@ -103,6 +104,9 @@ export class PrivateTeamList {
   protected readonly actionError = signal<string | null>(null);
   protected readonly deleteTarget = signal<TeamSummary | null>(null);
   protected readonly deletePending = signal(false);
+  /** A team waiting for the user to confirm it may replace an unsaved builder draft. */
+  protected readonly replaceTarget = signal<TeamSummary | null>(null);
+  private readonly openingId = signal<number | null>(null);
 
   private copiedTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -174,14 +178,44 @@ export class PrivateTeamList {
   }
 
   private editInBuilder(id: number): void {
+    if (this.openingId() !== null) {
+      return;
+    }
+    const team = this.items().find((entry) => entry.id === id);
+    // A draft with nothing unsaved, such as this same team unedited, is replaced without asking.
+    if (team && this.builderState.hasUnsavedChanges()) {
+      this.replaceTarget.set(team);
+      return;
+    }
+    this.loadIntoBuilder(id);
+  }
+
+  protected confirmReplace(): void {
+    const team = this.replaceTarget();
+    this.replaceTarget.set(null);
+    if (team) {
+      this.loadIntoBuilder(team.id);
+    }
+  }
+
+  private loadIntoBuilder(id: number): void {
+    this.openingId.set(id);
+    this.actionError.set(null);
     this.hydrationService
       .loadSelfTeamAsDraft(id)
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.openingId.set(null)),
+      )
       .subscribe({
         next: (draft) => {
           this.builderState.loadFromTeam(draft);
           void this.router.navigate([TEAM_BUILDER_PATH]);
         },
+        error: (error: unknown) =>
+          this.actionError.set(
+            describeHttpError(error, "Couldn't open the team in the builder. Please try again."),
+          ),
       });
   }
 

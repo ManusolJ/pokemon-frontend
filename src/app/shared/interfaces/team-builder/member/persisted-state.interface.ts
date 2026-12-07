@@ -8,4 +8,6 @@ export interface PersistedState {
   readonly sourceTeamId: number | null;
   /** Absent in drafts persisted before versioning. */
   readonly sourceTeamVersion?: number | null;
+  /** Whether the draft has edits its saved team lacks. Absent in drafts persisted before it. */
+  readonly unsaved?: boolean;
 }

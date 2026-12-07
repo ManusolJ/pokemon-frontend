@@ -1,0 +1,102 @@
+import { TeamRead } from '@shared/interfaces/pokemon/team/team-read.interface';
+import { TeamCreate } from '@shared/interfaces/pokemon/team/team-create.interface';
+
+import { TeamService } from './team.service';
+import { TeamBuilderSaveService } from './team-builder-save.service';
+import { TeamBuilderStateService } from './team-builder-state.service';
+
+import { Subject } from 'rxjs';
+
+import { TestBed } from '@angular/core/testing';
+
+/**
+ * The server keeps a team as soon as it commits, whether or not the page is still there to read
+ * the reply. The draft must learn the new team's id from that reply, or its next save would
+ * POST a second copy.
+ */
+describe('TeamBuilderSaveService', () => {
+  let replies: Subject<TeamRead>;
+  let creates: number;
+  let updates: number[];
+
+  const payload: TeamCreate = { name: 'Kanto', isPublic: false, pokemon: [] };
+  const saved = (id: number, version = 0) => ({ id, version }) as TeamRead;
+
+  beforeEach(() => {
+    localStorage.clear();
+    replies = new Subject<TeamRead>();
+    creates = 0;
+    updates = [];
+
+    const teamService = {
+      createTeam: () => {
+        creates++;
+        return replies.asObservable();
+      },
+      updateTeam: (id: number) => {
+        updates.push(id);
+        return replies.asObservable();
+      },
+    };
+
+    TestBed.configureTestingModule({
+      providers: [
+        TeamBuilderSaveService,
+        TeamBuilderStateService,
+        { provide: TeamService, useValue: teamService },
+      ],
+    });
+  });
+
+  const saver = () => TestBed.inject(TeamBuilderSaveService);
+  const state = () => TestBed.inject(TeamBuilderStateService);
+
+  it('ties the draft to the created team, so the next save updates it', () => {
+    state().setTeamName('Kanto');
+    saver().save(payload);
+    replies.next(saved(12));
+    replies.complete();
+
+    expect(state().sourceTeamId()).toBe(12);
+    expect(saver().savedTeamId()).toBe(12);
+
+    replies = new Subject<TeamRead>();
+    saver().save(payload);
+
+    expect(creates).toBe(1);
+    expect(updates).toEqual([12]);
+  });
+
+  it('ignores a second save while one is running', () => {
+    saver().save(payload);
+    saver().save(payload);
+
+    expect(creates).toBe(1);
+    expect(saver().saving()).toBe(true);
+  });
+
+  it('keeps the result of a running save when the builder asks to clear it', () => {
+    saver().save(payload);
+    saver().clearOutcome();
+    replies.next(saved(12));
+
+    expect(saver().savedTeamId()).toBe(12);
+  });
+
+  it('does not tie a draft loaded during the save to the saved team', () => {
+    state().setTeamName('First');
+    saver().save(payload);
+
+    state().loadFromTeam({
+      name: 'Other',
+      isPrivate: true,
+      members: [null, null, null, null, null, null],
+      sourceId: 7,
+      sourceVersion: 3,
+    });
+    replies.next(saved(12));
+
+    expect(state().sourceTeamId()).toBe(7);
+    expect(saver().savedTeamId()).toBeNull();
+  });
+});

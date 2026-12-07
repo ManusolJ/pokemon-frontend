@@ -1,0 +1,24 @@
+<app-modal
+  size="sm"
+  title="Replace your unsaved draft?"
+  [open]="open()"
+  (closed)="cancelled.emit()"
+>
+  <div class="space-y-2 px-5 py-4 text-sm text-muted">
+    <p>
+      Opening <strong class="text-content">{{ teamName() || 'this team' }}</strong> replaces the
+      draft in the team builder. Its unsaved changes can't be recovered.
+    </p>
+    @if (draft.teamName().trim(); as draftName) {
+      <p>
+        Draft: <strong class="text-content">{{ draftName }}</strong>
+      </p>
+    }
+  </div>
+  <div modal-footer class="flex justify-end gap-2">
+    <button type="button" class="btn btn-ghost" (click)="cancelled.emit()">Keep my draft</button>
+    <button type="button" class="btn btn-danger-solid" (click)="confirmed.emit()">
+      Discard draft and open
+    </button>
+  </div>
+</app-modal>

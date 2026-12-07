@@ -34,6 +34,7 @@ import {
 import { LikeButton } from '@features/teams/components/like-button/like-button';
 import { TeamPokemonCard } from '@features/teams/components/team-pokemon-card/team-pokemon-card';
 import { VisibilityBadge } from '@features/teams/components/visibility-badge/visibility-badge';
+import { ReplaceDraftModal } from '@features/teams/components/replace-draft-modal/replace-draft-modal';
 
 import { Observable, finalize } from 'rxjs';
 
@@ -63,6 +64,7 @@ export type TeamDetailMode = 'public' | 'own' | 'shared';
     DecimalPipe,
     TeamPokemonCard,
     VisibilityBadge,
+    ReplaceDraftModal,
   ],
   selector: 'app-team-detail',
   templateUrl: './team-detail.html',
@@ -91,6 +93,7 @@ export class TeamDetail {
   protected readonly actionError = signal<string | null>(null);
 
   protected readonly confirmingDelete = signal(false);
+  protected readonly confirmingReplace = signal(false);
   protected readonly deletePending = signal(false);
 
   private shareFeedbackTimer: ReturnType<typeof setTimeout> | undefined;
@@ -154,20 +157,43 @@ export class TeamDetail {
   }
 
   protected openInBuilder(): void {
+    if (!this.team() || this.handingOff()) {
+      return;
+    }
+    if (this.builderState.hasUnsavedChanges()) {
+      this.confirmingReplace.set(true);
+      return;
+    }
+    this.loadIntoBuilder();
+  }
+
+  protected confirmReplace(): void {
+    this.confirmingReplace.set(false);
+    this.loadIntoBuilder();
+  }
+
+  private loadIntoBuilder(): void {
     const team = this.team();
     if (!team || this.handingOff()) {
       return;
     }
     this.handingOff.set(true);
+    this.actionError.set(null);
     this.hydrationService
       .hydrate(team, { asDraft: this.mode !== 'own' })
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         finalize(() => this.handingOff.set(false)),
       )
-      .subscribe((draft) => {
-        this.builderState.loadFromTeam(draft);
-        void this.router.navigate([TEAM_BUILDER_PATH]);
+      .subscribe({
+        next: (draft) => {
+          this.builderState.loadFromTeam(draft);
+          void this.router.navigate([TEAM_BUILDER_PATH]);
+        },
+        error: (error: unknown) =>
+          this.actionError.set(
+            describeHttpError(error, "Couldn't open the team in the builder. Please try again."),
+          ),
       });
   }
 
