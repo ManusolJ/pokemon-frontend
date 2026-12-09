@@ -3,6 +3,7 @@ import { MAX_USERNAME_LENGTH, MIN_USERNAME_LENGTH } from '@shared/constants/auth
 
 import { UserRead } from '@shared/interfaces/pokemon/user/user-read.interface';
 import { AdminUserUpdate } from '@shared/interfaces/pokemon/user/admin-user-update.interface';
+import { UserRole } from '@shared/interfaces/pokemon/user/user-role.interface';
 import { FormSubmissionStatus } from '@shared/interfaces/ui/form/form-submission-status.interface';
 
 import { formatJoinDate } from '@shared/utils/format-date.util';
@@ -66,7 +67,7 @@ export class UserEdit {
       ],
     ],
     email: ['', [Validators.required, Validators.email]],
-    role: [USER_ROLE, [Validators.required]],
+    role: [USER_ROLE as UserRole, [Validators.required]],
     enabled: [true],
   });
 
@@ -123,7 +124,7 @@ export class UserEdit {
     return source.slice(0, INITIALS_LENGTH).toUpperCase();
   }
 
-  protected setRole(value: string): void {
+  protected setRole(value: UserRole): void {
     this.role.setValue(value);
     this.role.markAsDirty();
   }

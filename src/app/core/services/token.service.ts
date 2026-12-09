@@ -29,7 +29,7 @@ export class TokenService {
 
   hasRole(role: string): boolean {
     const payload = this.decode();
-    return payload ? payload.authorities.includes(role) : false;
+    return Array.isArray(payload?.authorities) && payload.authorities.includes(role);
   }
 
   getAccessToken(): string | null {

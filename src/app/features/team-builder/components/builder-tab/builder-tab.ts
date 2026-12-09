@@ -195,7 +195,7 @@ export class BuilderTab {
       spriteDefault: pokemon.spriteDefault,
       spriteShiny: pokemon.spriteShiny,
       artwork: pokemon.artworkUrl,
-      artworkShiny: pokemon.artworkShiny ?? '',
+      artworkShiny: pokemon.artworkShiny,
       primaryType: pokemon.primaryType,
       secondaryType: pokemon.secondaryType,
       species: pokemon.species,

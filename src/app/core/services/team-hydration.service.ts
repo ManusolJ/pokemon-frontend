@@ -17,8 +17,6 @@ import { inject, Injectable } from '@angular/core';
 import { TEAM_SLOT_COUNT } from '@shared/utils/team.util';
 import { MAX_MOVES_PER_MEMBER } from '@shared/constants/teams.constants';
 
-const FALLBACK_ARTWORK_SHINY = '';
-
 @Injectable({ providedIn: 'root' })
 export class TeamHydrationService {
   private readonly moveService = inject(MoveService);
@@ -100,7 +98,7 @@ export class TeamHydrationService {
       spriteDefault: pokemon.spriteDefault,
       spriteShiny: pokemon.spriteShiny,
       artwork: pokemon.artworkUrl,
-      artworkShiny: pokemon.artworkShiny ?? FALLBACK_ARTWORK_SHINY,
+      artworkShiny: pokemon.artworkShiny,
       primaryType: pokemon.primaryType,
       secondaryType: pokemon.secondaryType,
       species: pokemon.species,

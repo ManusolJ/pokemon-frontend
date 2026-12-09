@@ -1,13 +1,14 @@
 import { NameNormalizerPipe } from '@shared/pipes/name-normalizer.pipe';
 import { NatureRead } from '@shared/interfaces/pokemon/nature/nature-read.interface';
+import { StatName } from '@shared/interfaces/pokemon/nature/stat-name.interface';
 
 import { debouncedText } from '@shared/utils/debounced-text.util';
+import { NatureEffect, natureEffect } from '@shared/utils/nature.util';
 import { SearchableOption } from '@shared/interfaces/ui/generic/searchable-option.interface';
 
 import { NatureService } from '@core/services/nature.service';
 
 import { Modal } from '@shared/components/modal/modal';
-
 
 import { SkeletonModule } from 'primeng/skeleton';
 import { PaginatorModule, PaginatorState } from 'primeng/paginator';
@@ -36,7 +37,7 @@ const STAT_OPTIONS: readonly SearchableOption[] = [
   { label: 'Speed', value: 'speed' },
 ];
 
-const STAT_LABEL_BY_KEY: Readonly<Record<string, string>> = {
+const STAT_LABEL_BY_KEY: Readonly<Partial<Record<StatName, string>>> = {
   ATTACK: 'Attack',
   DEFENSE: 'Defense',
   SPECIAL_ATTACK: 'Sp. Atk',
@@ -144,12 +145,12 @@ export class NaturePicker {
     return this.currentNatureId() === nature.id;
   }
 
-  protected isNeutral(nature: NatureRead): boolean {
-    return nature.increasedStat === nature.decreasedStat;
+  protected effectOf(nature: NatureRead): NatureEffect | null {
+    return natureEffect(nature);
   }
 
-  protected statLabel(rawStat: string): string {
-    return STAT_LABEL_BY_KEY[rawStat] ?? rawStat;
+  protected statLabel(stat: StatName): string {
+    return STAT_LABEL_BY_KEY[stat] ?? stat;
   }
 
   protected onPick(nature: NatureRead): void {

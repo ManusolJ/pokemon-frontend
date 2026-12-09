@@ -4,7 +4,7 @@ export interface SpeciesRead {
   id: number;
   name: string;
   genus: string;
-  order: number;
+  order: number | null;
   nationalDexNumber: number;
   hatchCounter: number;
   flavorText: string;

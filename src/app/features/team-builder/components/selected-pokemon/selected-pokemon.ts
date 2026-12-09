@@ -1,4 +1,5 @@
 import { statLabel } from '@shared/utils/stat-label.util';
+import { natureEffect } from '@shared/utils/nature.util';
 import { spriteUrl } from '@shared/utils/sprite-url.util';
 
 import { LEVEL_MAX, LEVEL_MIN } from '@shared/constants/stat.constants';
@@ -78,9 +79,8 @@ export class SelectedPokemon {
     if (!nature) {
       return null;
     }
-    return nature.increasedStat === nature.decreasedStat
-      ? 'Neutral'
-      : `+${statLabel(nature.increasedStat)} · −${statLabel(nature.decreasedStat)}`;
+    const effect = natureEffect(nature);
+    return effect ? `+${statLabel(effect.up)} · −${statLabel(effect.down)}` : 'Neutral';
   });
 
   protected readonly isMega = computed(() => {
@@ -140,8 +140,9 @@ export class SelectedPokemon {
     return this.categoryMeta(move).abbr;
   }
 
-  protected artworkFor(member: TeamMember): string {
-    return member.shiny ? member.artworkShiny : member.artwork;
+  /** The shiny artwork when chosen, falling back to the regular one for forms without it. */
+  protected artworkFor(member: TeamMember): string | null {
+    return member.shiny ? (member.artworkShiny ?? member.artwork) : member.artwork;
   }
 
   protected displayNameFor(member: TeamMember): string {
@@ -156,7 +157,7 @@ export class SelectedPokemon {
     return move.accuracy ? String(move.accuracy) : NUMERIC_STAT_PLACEHOLDER;
   }
 
-  protected getImgUrl(url: string): string {
+  protected getImgUrl(url: string | null): string {
     return spriteUrl(url);
   }
 

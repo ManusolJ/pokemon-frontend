@@ -112,13 +112,18 @@ export class TeamBuilderStateService {
    * builder (visibility toggle, share-link rotation). The draft follows the new visibility and
    * version, so its next save neither reverts the change nor gets refused as stale.
    * Teams other than the draft's source are ignored.
+   *
+   * A draft stored before versioning keeps no version: it doesn't know which copy of the team it
+   * was built from, so adopting the latest version would let it overwrite edits it never saw.
    */
   syncWithServer(team: Pick<TeamRead, 'id' | 'version' | 'isPublic'>): void {
     if (this._sourceTeamId() !== team.id) {
       return;
     }
     this._isPrivate.set(!team.isPublic);
-    this._sourceTeamVersion.set(team.version);
+    if (this._sourceTeamVersion() !== null) {
+      this._sourceTeamVersion.set(team.version);
+    }
     this.persist();
   }
 

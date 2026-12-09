@@ -1,3 +1,4 @@
+import { nonBlankText } from '@shared/utils/http-error.util';
 import { SILENT_ERRORS } from '@core/http/http-context';
 
 import { ErrorResponse } from '@shared/interfaces/misc/error-response.interface';
@@ -42,7 +43,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
       if (error.status >= HttpStatusCode.InternalServerError) {
         messageService.add({
           severity: 'error',
-          summary: body?.error ?? 'Server Error',
+          summary: nonBlankText(body?.error) ?? 'Server Error',
           detail: 'Something went wrong on our end. Please try again later.',
           life: TOAST_LIFE_LONG_MS,
         });
@@ -62,8 +63,8 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 
       messageService.add({
         severity: WARN_STATUSES.has(error.status) ? 'warn' : 'error',
-        summary: body?.error ?? 'Error',
-        detail: body?.message ?? 'Something went wrong',
+        summary: nonBlankText(body?.error) ?? 'Error',
+        detail: nonBlankText(body?.message) ?? 'Something went wrong',
         life: TOAST_LIFE_SHORT_MS,
       });
 

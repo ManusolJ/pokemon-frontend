@@ -32,7 +32,7 @@ describe('page meta', () => {
     const move = {
       name: 'swords-dance',
       type: { id: 1, name: 'normal' },
-      category: 'Status',
+      category: 'STATUS',
       power: null,
       accuracy: null,
       pp: 20,

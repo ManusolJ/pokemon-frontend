@@ -38,6 +38,16 @@ describe('TeamBuilderStateService', () => {
     expect(state.sourceTeamVersion()).toBe(3);
   });
 
+  it('does not give a draft from before versioning a version it was never built from', () => {
+    const state = service();
+    state.loadFromTeam(draftOf(7, null));
+
+    state.syncWithServer({ id: 7, version: 3, isPublic: false });
+
+    expect(state.isPrivate()).toBe(true);
+    expect(state.sourceTeamVersion()).toBeNull();
+  });
+
   it('ignores changes to teams the draft did not come from', () => {
     const state = service();
     state.loadFromTeam(draftOf(7, 2));

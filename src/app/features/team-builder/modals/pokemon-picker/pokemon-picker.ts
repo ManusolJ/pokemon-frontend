@@ -159,7 +159,7 @@ export class PokemonPicker {
       });
   }
 
-  protected getImgUrl(url: string): string {
+  protected getImgUrl(url: string | null): string {
     return spriteUrl(url);
   }
 }

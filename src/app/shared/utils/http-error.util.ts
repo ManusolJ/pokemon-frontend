@@ -25,5 +25,14 @@ export function describeHttpError(
   const body = error.error as Partial<ErrorResponse> | null;
   const fieldErrors = body?.fieldErrors ? Object.values(body.fieldErrors) : [];
 
-  return fieldErrors[0] ?? body?.message ?? fallback;
+  return nonBlankText(fieldErrors[0]) ?? nonBlankText(body?.message) ?? fallback;
+}
+
+/**
+ * `value` when it is text with something in it, otherwise `undefined`. Error bodies aren't always
+ * the API's shape (a proxy's HTML page, an unparsable response), so their fields are checked
+ * rather than trusted.
+ */
+export function nonBlankText(value: unknown): string | undefined {
+  return typeof value === 'string' && value.trim() !== '' ? value : undefined;
 }

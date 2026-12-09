@@ -358,7 +358,7 @@ export class PokemonDetail {
     return STAT_COLOR_TIERS.find((tier) => value >= tier.threshold)?.color ?? STAT_COLOR_LOWEST;
   }
 
-  protected getImgUrl(url: string): string {
+  protected getImgUrl(url: string | null): string {
     return spriteUrl(url);
   }
 }

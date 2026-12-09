@@ -1,3 +1,4 @@
+import { PokemonGender } from './pokemon-gender.interface';
 import { TeamPokemonMoveEmbed } from './team-pokemon-move.interface';
 import { TypeRead } from '@shared/interfaces/pokemon/type/type-read.interface';
 import { NatureRead } from '@shared/interfaces/pokemon/nature/nature-read.interface';
@@ -10,7 +11,7 @@ export interface TeamPokemonRead {
   slot: number;
   nickname: string | null;
   level: number;
-  gender: string | null;
+  gender: PokemonGender | null;
   shiny: boolean;
   pokemon: PokemonSummary;
   teraType: TypeRead | null;

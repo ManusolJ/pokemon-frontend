@@ -4,11 +4,15 @@ import { StatKey } from '@shared/interfaces/team-builder/stats/stat-key.interfac
 import { TeamMember } from '@shared/interfaces/team-builder/member/team-member.interface';
 import { StatSpread as StatSpreadValues } from '@shared/interfaces/team-builder/stats/stat-spread.interface';
 
+import { StatName } from '@shared/interfaces/pokemon/nature/stat-name.interface';
+
 import { calcHp, calcStat, emptyEvs } from '@shared/utils/stats.util';
+import { natureEffect } from '@shared/utils/nature.util';
 
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 
-const NATURE_STAT_TO_KEY: Readonly<Record<string, StatKey>> = {
+/** HP is absent: no nature changes it. */
+const NATURE_STAT_TO_KEY: Readonly<Partial<Record<StatName, StatKey>>> = {
   ATTACK: 'attack',
   DEFENSE: 'defense',
   SPECIAL_ATTACK: 'specialAttack',
@@ -85,19 +89,13 @@ export class StatSpread {
   });
 
   protected natureUp(key: StatKey): boolean {
-    const nature = this.member()?.nature;
-    if (!nature || nature.increasedStat === nature.decreasedStat) {
-      return false;
-    }
-    return NATURE_STAT_TO_KEY[nature.increasedStat] === key;
+    const effect = natureEffect(this.member()?.nature);
+    return effect !== null && NATURE_STAT_TO_KEY[effect.up] === key;
   }
 
   protected natureDown(key: StatKey): boolean {
-    const nature = this.member()?.nature;
-    if (!nature || nature.increasedStat === nature.decreasedStat) {
-      return false;
-    }
-    return NATURE_STAT_TO_KEY[nature.decreasedStat] === key;
+    const effect = natureEffect(this.member()?.nature);
+    return effect !== null && NATURE_STAT_TO_KEY[effect.down] === key;
   }
 
   protected step(key: StatKey, delta: number): void {
@@ -146,14 +144,14 @@ export class StatSpread {
   }
 
   private getNatureModifier(member: TeamMember, key: StatKey): number {
-    const nature = member.nature;
-    if (!nature || nature.increasedStat === nature.decreasedStat) {
+    const effect = natureEffect(member.nature);
+    if (effect === null) {
       return NATURE_NEUTRAL_MODIFIER;
     }
-    if (NATURE_STAT_TO_KEY[nature.increasedStat] === key) {
+    if (NATURE_STAT_TO_KEY[effect.up] === key) {
       return NATURE_INCREASE_MODIFIER;
     }
-    if (NATURE_STAT_TO_KEY[nature.decreasedStat] === key) {
+    if (NATURE_STAT_TO_KEY[effect.down] === key) {
       return NATURE_DECREASE_MODIFIER;
     }
     return NATURE_NEUTRAL_MODIFIER;

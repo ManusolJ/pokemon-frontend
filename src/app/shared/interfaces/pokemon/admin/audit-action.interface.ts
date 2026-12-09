@@ -1,0 +1,15 @@
+/** The action an audit entry records, as the API sends it (the backend enum's constant name). */
+export type AuditAction =
+  | 'USER_SELF_DELETE'
+  | 'USER_PROFILE_UPDATE'
+  | 'USER_PASSWORD_CHANGE'
+  | 'ADMIN_TEAM_DELETE'
+  | 'ADMIN_USER_UPDATE'
+  | 'ADMIN_USER_REACTIVATE'
+  | 'ADMIN_USER_HARD_DELETE'
+  | 'ADMIN_USER_SOFT_DELETE'
+  | 'ADMIN_BATCH_SOFT_DELETE'
+  | 'ADMIN_BATCH_REACTIVATE'
+  | 'ADMIN_BATCH_HARD_DELETE'
+  | 'ADMIN_SEED_TRIGGERED'
+  | 'SECURITY_REFRESH_TOKEN_REUSE_DETECTED';

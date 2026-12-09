@@ -1,3 +1,5 @@
+import { PokemonGender } from './pokemon-gender.interface';
+
 export interface TeamPokemonCreate {
   pokemonId: number;
   abilityId: number;
@@ -6,7 +8,7 @@ export interface TeamPokemonCreate {
   teraTypeId?: number;
   nickname?: string;
   level?: number;
-  gender?: string;
+  gender?: PokemonGender;
   shiny?: boolean;
   evHp?: number;
   evAtk?: number;

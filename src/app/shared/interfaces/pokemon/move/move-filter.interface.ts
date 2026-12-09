@@ -1,3 +1,5 @@
+import { MoveCategoryKey } from '@shared/interfaces/ui/move-detail/move-category-key.interface';
+
 export interface MoveFilter {
   id?: number;
   /** Batch lookup by id; at most 100 per request. */
@@ -6,7 +8,7 @@ export interface MoveFilter {
   name?: string;
   nameExact?: string;
   typeId?: number;
-  category?: string;
+  category?: MoveCategoryKey;
   priority?: number;
   minPower?: number;
   maxPower?: number;

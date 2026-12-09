@@ -91,18 +91,18 @@
             <span class="font-semibold text-sm">
               {{ nature.name | nameNormalizer }}
             </span>
-            @if (isNeutral(nature)) {
-              <span class="text-xs text-muted">Neutral</span>
-            } @else {
+            @if (effectOf(nature); as effect) {
               <span class="flex items-center gap-2 text-xs font-semibold">
                 <span class="inline-flex items-center gap-1 text-success">
-                  <i class="pi pi-chevron-up"></i>{{ statLabel(nature.increasedStat) }}
+                  <i class="pi pi-chevron-up"></i>{{ statLabel(effect.up) }}
                 </span>
                 <span class="text-subtle">·</span>
                 <span class="inline-flex items-center gap-1 text-danger">
-                  <i class="pi pi-chevron-down"></i>{{ statLabel(nature.decreasedStat) }}
+                  <i class="pi pi-chevron-down"></i>{{ statLabel(effect.down) }}
                 </span>
               </span>
+            } @else {
+              <span class="text-xs text-muted">Neutral</span>
             }
           </button>
         }

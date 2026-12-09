@@ -5,7 +5,8 @@ import { AbilityEmbed } from '@shared/interfaces/pokemon/ability/ability-embed.i
 export interface PokemonRead {
   id: number;
   name: string;
-  order: number;
+  /** Pokédex position; `null` for forms that have none (megas, alternate forms). */
+  order: number | null;
   species: SpeciesSummary;
   isDefaultForm: boolean;
   primaryType: TypeRead;
@@ -19,8 +20,9 @@ export interface PokemonRead {
   heightInMeters: number;
   weightInKilograms: number;
   abilities: AbilityEmbed[];
-  artworkUrl: string;
+  /** The image fields are `null` for the few forms PokéAPI has no image for. */
+  artworkUrl: string | null;
   artworkShiny: string | null;
-  spriteShiny: string;
-  spriteDefault: string;
+  spriteShiny: string | null;
+  spriteDefault: string | null;
 }

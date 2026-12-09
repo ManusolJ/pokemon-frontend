@@ -60,9 +60,11 @@
       <div class="mt-5 grid grid-cols-1 items-start gap-4 lg:grid-cols-[1.4fr_1fr] lg:gap-6">
         <section class="card p-6" aria-labelledby="effect-heading">
           <h2 id="effect-heading" class="eyebrow mb-3 text-content">Effect</h2>
-          <p class="text-sm leading-6 text-pretty text-muted">{{ move.effect }}</p>
+          <p class="text-sm leading-6 text-pretty text-muted">
+            {{ move.effect || move.flavorText || 'No description available.' }}
+          </p>
 
-          @if (move.effectChance > 0) {
+          @if (move.effectChance) {
             <p class="effect-chance mt-4">
               <span class="tabular font-bold text-content">{{ move.effectChance }}%</span>
               <span class="text-muted">secondary effect chance</span>

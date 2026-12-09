@@ -4,7 +4,7 @@ export interface SpeciesSummary {
   id: number;
   name: string;
   genus: string;
-  order: number;
+  order: number | null;
   genderRate: number;
   nationalDexNumber: number;
   spriteDefault: string | null;

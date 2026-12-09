@@ -1,5 +1,6 @@
 import { TeamRead } from '@shared/interfaces/pokemon/team/team-read.interface';
 import { TeamCreate } from '@shared/interfaces/pokemon/team/team-create.interface';
+import { TeamUpdate } from '@shared/interfaces/pokemon/team/team-update.interface';
 
 import { TeamService } from './team.service';
 import { TeamBuilderSaveService } from './team-builder-save.service';
@@ -18,6 +19,7 @@ describe('TeamBuilderSaveService', () => {
   let replies: Subject<TeamRead>;
   let creates: number;
   let updates: number[];
+  let updateBodies: TeamUpdate[];
 
   const payload: TeamCreate = { name: 'Kanto', isPublic: false, pokemon: [] };
   const saved = (id: number, version = 0) => ({ id, version }) as TeamRead;
@@ -27,14 +29,16 @@ describe('TeamBuilderSaveService', () => {
     replies = new Subject<TeamRead>();
     creates = 0;
     updates = [];
+    updateBodies = [];
 
     const teamService = {
       createTeam: () => {
         creates++;
         return replies.asObservable();
       },
-      updateTeam: (id: number) => {
+      updateTeam: (id: number, body: TeamUpdate) => {
         updates.push(id);
+        updateBodies.push(body);
         return replies.asObservable();
       },
     };
@@ -99,4 +103,35 @@ describe('TeamBuilderSaveService', () => {
     expect(state().sourceTeamId()).toBe(7);
     expect(saver().savedTeamId()).toBeNull();
   });
+
+  it('sends the version the draft was loaded at, so the API can refuse a stale save', () => {
+    state().loadFromTeam(draftOf(7, 3));
+
+    saver().save(payload);
+
+    expect(updates).toEqual([7]);
+    expect(updateBodies[0].version).toBe(3);
+  });
+
+  it('does not overwrite the saved team from a draft that predates versioning, and offers to save it as new', () => {
+    state().loadFromTeam(draftOf(7, null));
+
+    saver().save(payload);
+
+    expect(updates).toEqual([]);
+    expect(creates).toBe(0);
+    expect(saver().saving()).toBe(false);
+    expect(saver().conflict()).toBe(true);
+    expect(saver().error()).not.toBeNull();
+  });
 });
+
+function draftOf(sourceId: number | null, sourceVersion: number | null) {
+  return {
+    name: 'Kanto',
+    isPrivate: true,
+    members: [null, null, null, null, null, null],
+    sourceId,
+    sourceVersion,
+  };
+}

@@ -149,9 +149,14 @@
                   log.action | nameNormalizer
                 }}</span>
                 <div class="flex min-w-0 flex-col">
-                  <span class="truncate text-sm font-semibold text-content">{{
-                    log.username
-                  }}</span>
+                  <span class="truncate text-sm font-semibold text-content">
+                    {{ log.username }}
+                    @if (log.actorId !== null) {
+                      <span class="tabular text-xs font-normal text-subtle" title="Account id">
+                        · account {{ log.actorId }}
+                      </span>
+                    }
+                  </span>
                   <span class="text-xs text-muted">
                     @if (log.entity) {
                       {{ log.entity }}

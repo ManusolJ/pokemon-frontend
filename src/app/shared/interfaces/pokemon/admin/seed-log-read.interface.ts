@@ -1,6 +1,8 @@
+import { SeedStatus } from './seed-status.interface';
+
 export interface SeedLogRead {
   id: number;
-  status: string;
+  status: SeedStatus;
   triggeredBy: string;
   startedAt: string;
   completedAt: string | null;

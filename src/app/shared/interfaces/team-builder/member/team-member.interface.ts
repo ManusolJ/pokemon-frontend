@@ -12,10 +12,11 @@ export interface TeamMember {
   readonly baseStats: StatSpread;
   readonly pokemonId: number;
   readonly name: string;
-  readonly spriteDefault: string;
-  readonly spriteShiny: string;
-  readonly artwork: string;
-  readonly artworkShiny: string;
+  /** The image fields are `null` for the few forms PokéAPI has no image for. */
+  readonly spriteDefault: string | null;
+  readonly spriteShiny: string | null;
+  readonly artwork: string | null;
+  readonly artworkShiny: string | null;
   readonly primaryType: TypeRead;
   readonly secondaryType: TypeRead | null;
   readonly species: SpeciesSummary;

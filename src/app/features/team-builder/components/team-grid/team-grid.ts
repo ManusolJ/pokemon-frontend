@@ -40,8 +40,9 @@ export class TeamGrid {
     return member.nickname || displayName(member.name);
   }
 
-  protected spriteFor(member: TeamMember): string {
-    return member.shiny ? member.spriteShiny : member.spriteDefault;
+  /** The shiny sprite when chosen, falling back to the regular one for forms without it. */
+  protected spriteFor(member: TeamMember): string | null {
+    return member.shiny ? (member.spriteShiny ?? member.spriteDefault) : member.spriteDefault;
   }
 
   protected onRemove(event: Event, index: number): void {
@@ -49,7 +50,7 @@ export class TeamGrid {
     this.slotRemove.emit(index);
   }
 
-  protected getImgUrl(url: string): string {
+  protected getImgUrl(url: string | null): string {
     return spriteUrl(url);
   }
 }
