@@ -18,7 +18,7 @@
   min-width: 2.25rem;
   height: 2.25rem;
   padding-inline: 0.5rem;
-  border-radius: 0.5rem;
+  border-radius: var(--radius-control);
   font-size: 0.875rem;
   font-weight: 600;
   color: var(--color-muted);

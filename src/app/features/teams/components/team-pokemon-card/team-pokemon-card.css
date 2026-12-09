@@ -3,7 +3,7 @@
 }
 
 .member-card {
-  border-radius: 0.75rem;
+  border-radius: var(--radius-card);
   background: linear-gradient(
     165deg,
     color-mix(in oklab, var(--accent) 14%, transparent),
@@ -16,7 +16,7 @@
 .member-card__sprite {
   width: 52px;
   height: 52px;
-  border-radius: 0.5rem;
+  border-radius: var(--radius-control);
   background: color-mix(in oklab, var(--accent) 10%, var(--color-raised));
   border: 1px solid color-mix(in oklab, var(--accent) 25%, transparent);
 }
@@ -42,9 +42,7 @@
 
 .member-card__meta-row dt {
   font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  font-weight: 600;
   color: var(--color-subtle);
 }
 
@@ -59,7 +57,7 @@
 
 .member-card__move {
   padding: 0.35rem 0.55rem;
-  border-radius: 0.5rem;
+  border-radius: var(--radius-control);
   font-weight: 600;
   font-size: 0.75rem;
   color: var(--color-subtle);

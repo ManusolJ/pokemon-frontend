@@ -41,9 +41,8 @@
   padding: 0.2rem 0.5rem;
   border-radius: 9999px;
   font-size: 0.75rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  font-weight: 600;
+  text-transform: capitalize;
   line-height: 1;
   color: var(--tc);
   background: color-mix(in oklab, var(--tc) 12%, transparent);

@@ -114,17 +114,13 @@
         <div class="h-px bg-fill my-6"></div>
         <div class="grid flex-1 grid-cols-2 auto-rows-fr gap-3">
           <div class="flex flex-col bg-fill border border-line rounded-xl py-3.5 px-4">
-            <span class="fact__label block text-xs font-bold tracking-wider uppercase text-subtle">
-              Generation
-            </span>
+            <span class="fact__label block text-xs font-bold text-subtle"> Generation </span>
             <span class="fact__value block mt-1.5 text-2xl font-bold text-content">
               {{ generationLabel() }}
             </span>
           </div>
           <div class="flex flex-col bg-fill border border-line rounded-xl py-3.5 px-4">
-            <span class="fact__label block text-xs font-bold tracking-wider uppercase text-subtle">
-              Gender ratio
-            </span>
+            <span class="fact__label block text-xs font-bold text-subtle"> Gender ratio </span>
             @if (gender().genderless) {
               <span class="mt-1.5 text-sm font-semibold text-muted">Genderless</span>
             } @else {
@@ -143,17 +139,13 @@
             }
           </div>
           <div class="flex flex-col bg-fill border border-line rounded-xl py-3.5 px-4">
-            <span class="fact__label block text-xs font-bold tracking-wider uppercase text-subtle">
-              Height
-            </span>
+            <span class="fact__label block text-xs font-bold text-subtle"> Height </span>
             <span class="fact__value block mt-1.5 text-2xl font-bold text-content">
               {{ pokemon?.heightInMeters }}<span class="text-xs text-muted ml-1">m</span>
             </span>
           </div>
           <div class="flex flex-col bg-fill border border-line rounded-xl py-3.5 px-4">
-            <span class="fact__label block text-xs font-bold tracking-wider uppercase text-subtle">
-              Weight
-            </span>
+            <span class="fact__label block text-xs font-bold text-subtle"> Weight </span>
             <span class="fact__value block mt-1.5 text-2xl font-bold text-content">
               {{ pokemon?.weightInKilograms }}<span class="text-wider text-muted ml-1">kg</span>
             </span>
@@ -236,20 +228,14 @@
         @if (species; as species) {
           <div class="grid flex-1 grid-cols-2 auto-rows-fr gap-3.5">
             <div class="bg-fill border border-line rounded-xl py-4 px-4">
-              <span
-                class="meta-tile__label block text-xs font-bold tracking-wider uppercase text-subtle"
-              >
-                Catch rate
-              </span>
+              <span class="meta-tile__label block text-xs font-bold text-subtle"> Catch rate </span>
               <span class="meta-tile__value block mt-2 text-xl font-bold text-content">
                 {{ species.catchRate }}
               </span>
               <span class="block mt-0.5 tabular text-xs text-subtle">/ 255</span>
             </div>
             <div class="bg-fill border border-line rounded-xl py-4 px-4">
-              <span
-                class="meta-tile__label block text-xs font-bold tracking-wider uppercase text-subtle"
-              >
+              <span class="meta-tile__label block text-xs font-bold text-subtle">
                 Base happiness
               </span>
               <span class="meta-tile__value block mt-2 text-xl font-bold text-content">
@@ -258,9 +244,7 @@
               <span class="block mt-0.5 tabular text-xs text-subtle">/ 255</span>
             </div>
             <div class="bg-fill border border-line rounded-xl py-4 px-4">
-              <span
-                class="meta-tile__label block text-xs font-bold tracking-wider uppercase text-subtle"
-              >
+              <span class="meta-tile__label block text-xs font-bold text-subtle">
                 Growth rate
               </span>
               <span class="meta-tile__value block mt-2 text-lg font-bold text-content">
@@ -268,9 +252,7 @@
               </span>
             </div>
             <div class="bg-fill border border-line rounded-xl py-4 px-4">
-              <span
-                class="meta-tile__label block text-xs font-bold tracking-wider uppercase text-subtle"
-              >
+              <span class="meta-tile__label block text-xs font-bold text-subtle">
                 Hatch counter
               </span>
               <span class="meta-tile__value block mt-2 text-lg font-bold text-content">
@@ -282,9 +264,7 @@
             </div>
           </div>
           <div class="mt-6">
-            <div class="mini-label text-xs font-bold tracking-wider uppercase text-subtle mb-2">
-              Egg groups
-            </div>
+            <div class="mini-label text-xs font-bold text-subtle mb-2">Egg groups</div>
             <div class="flex flex-wrap gap-2">
               @for (group of species.eggGroups; track group) {
                 <span
@@ -348,38 +328,28 @@
                       </span>
                       <app-type-badge [name]="item.entry.move.type.name" />
                       <span
-                        class="move__category text-xs sm:text-xs font-bold tracking-wide uppercase text-subtle py-0.5 px-2 rounded-full bg-raised border border-line"
+                        class="move__category text-xs sm:text-xs font-bold text-subtle py-0.5 px-2 rounded-full bg-raised border border-line"
                       >
                         {{ item.entry.move.category | nameNormalizer | titlecase }}
                       </span>
                     </div>
                     <div class="flex items-center gap-3 sm:gap-4 flex-wrap">
                       <span class="inline-flex items-baseline gap-1.5">
-                        <span
-                          class="move__metric-label text-xs font-bold tracking-wide uppercase text-subtle"
-                        >
-                          PWR
+                        <span class="move__metric-label text-xs font-bold text-subtle">
+                          Power
                         </span>
                         <span class="tabular text-sm font-bold text-content">
                           {{ item.entry.move.power || '&mdash;' }}
                         </span>
                       </span>
                       <span class="inline-flex items-baseline gap-1.5">
-                        <span
-                          class="move__metric-label text-xs font-bold tracking-wide uppercase text-subtle"
-                        >
-                          ACC
-                        </span>
+                        <span class="move__metric-label text-xs font-bold text-subtle"> Acc. </span>
                         <span class="tabular text-sm font-bold text-content">
                           {{ item.entry.move.accuracy || '&mdash;' }}
                         </span>
                       </span>
                       <span class="inline-flex items-baseline gap-1.5">
-                        <span
-                          class="move__metric-label text-xs font-bold tracking-wide uppercase text-subtle"
-                        >
-                          PP
-                        </span>
+                        <span class="move__metric-label text-xs font-bold text-subtle"> PP </span>
                         <span class="tabular text-sm font-bold text-content">
                           {{ item.entry.move.pp }}
                         </span>

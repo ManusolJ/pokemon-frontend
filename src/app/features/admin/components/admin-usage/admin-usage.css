@@ -17,8 +17,8 @@
 }
 
 .tile-value {
-  font-size: 1.5rem;
-  font-weight: 700;
+  font-size: 1.25rem;
+  font-weight: 600;
   color: var(--color-content);
 }
 
@@ -64,7 +64,7 @@
 
 .bar {
   width: 100%;
-  border-radius: 4px 4px 0 0;
+  border-radius: var(--radius-control) var(--radius-control) 0 0;
   background: var(--color-primary);
 }
 

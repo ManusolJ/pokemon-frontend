@@ -10,9 +10,8 @@
   width: 4.5rem;
   height: 4.5rem;
   border-radius: 9999px;
-  font-size: 1.5rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  font-size: 1.25rem;
+  font-weight: 600;
   color: var(--color-content);
   background-color: var(--color-fill-strong);
 }

@@ -34,7 +34,7 @@
   flex-direction: column;
   gap: 0.55rem;
   padding: 0.55rem 0.7rem 0.65rem;
-  border-radius: 0.5rem;
+  border-radius: var(--radius-control);
   border: 1px solid color-mix(in oklab, var(--c) 22%, var(--color-line));
   background: linear-gradient(
     180deg,
@@ -54,7 +54,7 @@
   margin-left: auto;
   padding: 0.1rem 0.45rem;
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--c);
   background: color-mix(in oklab, var(--c) 14%, transparent);
   border: 1px solid color-mix(in oklab, var(--c) 32%, transparent);

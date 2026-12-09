@@ -30,7 +30,7 @@
   flex-direction: column;
   gap: 0.4rem;
   padding: 0.55rem 0.7rem;
-  border-radius: 0.5rem;
+  border-radius: var(--radius-control);
   border: 1px solid color-mix(in oklab, var(--c) 18%, var(--color-line));
   background: linear-gradient(
     180deg,
