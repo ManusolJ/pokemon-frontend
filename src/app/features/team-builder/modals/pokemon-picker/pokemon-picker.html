@@ -42,19 +42,27 @@
   </div>
 
   <div class="p-3 sm:p-5">
-    @if (loading()) {
-      <div
-        class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,140px),1fr))] sm:grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3"
-      >
-        @for (skeleton of skeletons(); track $index) {
-          <p-skeleton height="12rem"></p-skeleton>
-        }
-      </div>
+    @if (loading() && pokemon().length === 0) {
+      @if (hasFilters()) {
+        <app-loading-spinner label="Searching Pokémon" />
+      } @else {
+        <div
+          class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,140px),1fr))] sm:grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3"
+        >
+          @for (skeleton of skeletons(); track $index) {
+            <p-skeleton height="12rem"></p-skeleton>
+          }
+        </div>
+      }
     } @else if (pokemon().length === 0) {
       <p class="text-center text-subtle px-10 text-sm">No Pokémon match those filters.</p>
     } @else {
+      @if (loading()) {
+        <div class="loading-bar" aria-hidden="true"></div>
+      }
       <div
         class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,140px),1fr))] sm:grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3"
+        [class.is-refreshing]="loading()"
       >
         @for (pokemon of pokemon(); track pokemon.id) {
           <button

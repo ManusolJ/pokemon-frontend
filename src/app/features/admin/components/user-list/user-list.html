@@ -156,12 +156,8 @@
     }
   </div>
 
-  @if (isLoading()) {
-    <div class="rows" aria-busy="true">
-      @for (skeleton of skeletons(); track $index) {
-        <div class="row row--skeleton"><div class="skeleton-block"></div></div>
-      }
-    </div>
+  @if (isLoading() && users().length === 0) {
+    <app-loading-spinner label="Loading users" />
   } @else if (users().length === 0) {
     <div
       class="flex flex-col items-center rounded-xl border border-dashed border-line px-4 py-16 text-center text-muted"
@@ -171,7 +167,10 @@
       <p class="text-sm">Try loosening the filters above.</p>
     </div>
   } @else {
-    <ul class="rows">
+    @if (isLoading()) {
+      <div class="loading-bar" aria-hidden="true"></div>
+    }
+    <ul class="rows" [class.is-refreshing]="isLoading()" [attr.aria-busy]="isLoading()">
       @for (user of users(); track user.id) {
         <li class="row" [class.row--selected]="isSelected(user.id)">
           <input

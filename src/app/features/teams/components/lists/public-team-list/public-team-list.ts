@@ -12,6 +12,7 @@ import { ListShell } from '@shared/components/list-shell/list-shell';
 import { toggleTeamLike } from '@shared/utils/team.util';
 
 import { debouncedText } from '@shared/utils/debounced-text.util';
+import { keepWhileLoading } from '@shared/utils/keep-while-loading.util';
 
 import { TeamCard } from '@features/teams/components/team-card/team-card';
 
@@ -94,6 +95,7 @@ export class PublicTeamList {
   });
 
   protected readonly teams = this.teamResource.value;
+  protected readonly shownTeams = keepWhileLoading(this.teamResource);
   protected readonly loading = computed<boolean>(() => this.teamResource.isLoading());
 
   protected onSearch(value: string): void {

@@ -1,0 +1,68 @@
+@if (error()) {
+  <p class="message text-muted">Couldn't load type matchups. Refresh to try again.</p>
+} @else if (!hasTeam()) {
+  <div class="message text-center">
+    <p class="text-sm font-semibold text-content">Nothing to check yet</p>
+    <p class="text-sm text-muted">
+      Weaknesses and type coverage appear once the team has a Pokémon.
+    </p>
+  </div>
+} @else if (!chart()) {
+  <p class="message text-subtle">Loading matchups…</p>
+} @else {
+  <dl class="coverage">
+    <div class="coverage__row">
+      <dt class="text-sm text-muted">Most exposed</dt>
+      <dd class="coverage__types">
+        @for (type of mostExposed(); track type.id) {
+          <app-type-badge [name]="type.name" size="label" />
+        } @empty {
+          <span class="text-sm text-muted">No clear weak spot</span>
+        }
+      </dd>
+    </div>
+
+    <div class="coverage__row">
+      <dt class="text-sm text-muted">Resists</dt>
+      <dd class="text-sm">
+        <span class="tabular">{{ resistedCount() }}</span>
+        <span class="text-subtle"> of {{ types().length }} types</span>
+      </dd>
+    </div>
+
+    <div class="coverage__row">
+      <dt class="text-sm text-muted">Hits hard</dt>
+      <dd>
+        @if (hasDamagingMoves()) {
+          <span class="text-sm">
+            <span class="tabular">{{ hitsHardCount() }}</span>
+            <span class="text-subtle"> of {{ types().length }} types</span>
+          </span>
+          <span class="meter" aria-hidden="true">
+            @for (covered of meter(); track $index) {
+              <i [class.is-on]="covered"></i>
+            }
+          </span>
+        } @else {
+          <span class="text-sm text-muted">Add damaging moves to see this</span>
+        }
+      </dd>
+    </div>
+
+    @if (hasDamagingMoves()) {
+      <div class="coverage__row">
+        <dt class="text-sm text-muted">No answer to</dt>
+        <dd class="coverage__types">
+          @for (type of noAnswer(); track type.id) {
+            <app-type-badge [name]="type.name" size="label" />
+          } @empty {
+            <span class="text-sm text-muted">Every type is covered</span>
+          }
+        </dd>
+      </div>
+    }
+  </dl>
+  <p class="px-4 pb-4 text-xs text-subtle">
+    Most exposed: more of the team is weak to it than resists it. Types only.
+  </p>
+}

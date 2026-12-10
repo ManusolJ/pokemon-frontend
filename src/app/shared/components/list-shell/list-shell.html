@@ -32,7 +32,7 @@
       <div class="min-w-0">
         <h1 class="page-title">{{ title() }}</h1>
         <p class="mt-1 text-sm text-muted" aria-live="polite">
-          @if (loading()) {
+          @if (loading() && !hasSettled()) {
             Loading…
           } @else {
             <span class="tabular font-semibold text-content">{{ total() }}</span> {{ noun() }}
@@ -56,13 +56,19 @@
       </div>
     </div>
 
-    <div class="min-h-0 flex-1 overflow-y-auto py-5">
-      @if (loading()) {
+    <div class="min-h-0 flex-1 overflow-y-auto py-5" [attr.aria-busy]="loading()">
+      @if (refreshing()) {
+        <div class="loading-bar" aria-hidden="true"></div>
+      }
+
+      @if (showSkeletons()) {
         <div class="skeleton-grid" aria-hidden="true">
           @for (skeleton of skeletons(); track $index) {
             <div class="h-56 animate-pulse rounded-xl border border-line bg-surface"></div>
           }
         </div>
+      } @else if (showSpinner()) {
+        <app-loading-spinner [label]="spinnerLabel()" />
       } @else if (isEmpty()) {
         <div
           class="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-line-strong px-4 py-20 text-center"
@@ -74,7 +80,9 @@
           </p>
         </div>
       } @else {
-        <ng-content select="[grid]" />
+        <div [class.is-refreshing]="refreshing()">
+          <ng-content select="[grid]" />
+        </div>
       }
     </div>
 

@@ -17,6 +17,8 @@ import {
 import { debouncedText } from '@shared/utils/debounced-text.util';
 
 import { Modal } from '@shared/components/modal/modal';
+import { keepWhileLoading } from '@shared/utils/keep-while-loading.util';
+import { LoadingSpinner } from '@shared/components/loading-spinner/loading-spinner';
 
 import { Router } from '@angular/router';
 
@@ -54,7 +56,7 @@ type StatusFilter =
 const EMPTY_CONFIRM_COPY: ConfirmCopy = { title: '', body: '', button: '', danger: false };
 
 @Component({
-  imports: [Modal, PaginatorModule, FormsModule],
+  imports: [LoadingSpinner, Modal, PaginatorModule, FormsModule],
   selector: 'app-user-list',
   styleUrl: './user-list.css',
   templateUrl: './user-list.html',
@@ -126,9 +128,8 @@ export class UserList {
     defaultValue: [],
   });
 
-  protected readonly users = computed<UserRead[]>(() => this.usersResource.value());
+  protected readonly users = keepWhileLoading(this.usersResource);
   protected readonly isLoading = computed<boolean>(() => this.usersResource.isLoading());
-  protected readonly skeletons = computed<readonly void[]>(() => Array.from({ length: PAGE_SIZE }));
 
   private readonly fetchedUsersIds = computed(() => this.users().map((user) => user.id));
 

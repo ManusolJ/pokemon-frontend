@@ -1,5 +1,4 @@
 import { displayName } from '@shared/utils/display-name.util';
-import { NameNormalizerPipe } from '@shared/pipes/name-normalizer.pipe';
 import { spriteUrl } from '@shared/utils/sprite-url.util';
 
 import { TypeRead } from '@shared/interfaces/pokemon/type/type-read.interface';
@@ -7,12 +6,10 @@ import { TeamMember } from '@shared/interfaces/team-builder/member/team-member.i
 
 import { TypeBadge } from '@shared/components/type-badge/type-badge';
 
-import { getTypeColor } from '@shared/utils/get-type-color.util';
-
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 
 @Component({
-  imports: [TypeBadge, NameNormalizerPipe],
+  imports: [TypeBadge],
   selector: 'app-team-grid',
   styleUrl: './team-grid.css',
   templateUrl: './team-grid.html',
@@ -27,10 +24,6 @@ export class TeamGrid {
   readonly slotRemove = output<number>();
 
   protected readonly filledCount = computed(() => this.members().filter((m) => m !== null).length);
-
-  protected accentFor(member: TeamMember): string {
-    return getTypeColor(member.primaryType.name);
-  }
 
   protected typesOf(member: TeamMember): TypeRead[] {
     return [member.primaryType, member.secondaryType].filter((type): type is TypeRead => !!type);

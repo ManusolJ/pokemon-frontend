@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
   imports: [RouterLink],
   selector: 'app-footer',
   templateUrl: './footer.html',
+  styleUrl: './footer.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Footer {

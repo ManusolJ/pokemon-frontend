@@ -22,6 +22,25 @@
   background-color: var(--color-fill-strong);
 }
 
+/* The bar sits on the header's bottom edge, clear of the rounded highlight. */
+.nav-link--bar {
+  position: relative;
+}
+
+.nav-link--bar.is-active::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0.75rem;
+  bottom: calc(-0.75rem - 1px);
+  height: 2px;
+  background-color: var(--color-highlight);
+}
+
+.nav-link--stacked.is-active {
+  box-shadow: inset 3px 0 0 var(--color-highlight);
+  border-radius: 0 var(--radius-control) var(--radius-control) 0;
+}
+
 .menu-item {
   display: flex;
   align-items: center;

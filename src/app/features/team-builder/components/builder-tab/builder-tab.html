@@ -1,88 +1,82 @@
-<div class="page flex flex-col gap-3 overflow-y-auto py-4 lg:h-full lg:overflow-hidden lg:py-3">
-  <div class="card flex flex-col gap-3 p-3 sm:flex-row sm:items-center">
-    <label class="input-icon flex-1">
-      <span class="sr-only">Team name</span>
-      <i class="pi pi-pencil" aria-hidden="true"></i>
-      <input
-        #teamNameInput
-        type="text"
-        class="input font-semibold"
-        placeholder="Untitled team"
-        [value]="state.teamName()"
-        (input)="state.setTeamName(teamNameInput.value)"
-        [attr.maxlength]="maxTeamNameLength"
-      />
-    </label>
-
-    <div class="flex shrink-0 flex-wrap items-center gap-2">
-      @if (isAuthenticated() && saveBlocker(); as blocker) {
-        <p
-          id="save-blocker"
-          class="flex items-center gap-1.5 text-xs text-muted"
-          aria-live="polite"
-        >
-          <i class="pi pi-info-circle text-xs" aria-hidden="true"></i>{{ blocker }}
-        </p>
-      }
-
-      <div class="segmented" role="group" aria-label="Visibility">
-        <button
-          type="button"
-          class="segmented-item"
-          [attr.aria-pressed]="state.isPrivate()"
-          (click)="setPrivate(true)"
-        >
-          <i class="pi pi-lock text-xs" aria-hidden="true"></i> Private
-        </button>
-        <button
-          type="button"
-          class="segmented-item"
-          [attr.aria-pressed]="!state.isPrivate()"
-          (click)="setPrivate(false)"
-        >
-          <i class="pi pi-globe text-xs" aria-hidden="true"></i> Public
-        </button>
-      </div>
-
-      <button
-        type="button"
-        class="btn btn-ghost"
-        (click)="resetAll()"
-        [disabled]="!state.isDirty()"
-      >
-        <i class="pi pi-refresh text-xs" aria-hidden="true"></i>
-        {{ state.sourceTeamId() === null ? 'Reset' : 'New team' }}
-      </button>
-
-      @if (isAuthenticated()) {
-        <button
-          type="button"
-          class="btn btn-primary"
-          (click)="save()"
-          [disabled]="!canSave()"
-          [attr.aria-busy]="saving()"
-          [attr.aria-describedby]="saveBlocker() ? 'save-blocker' : null"
-        >
-          @if (saving()) {
-            <i class="pi pi-spin pi-spinner" aria-hidden="true"></i> Saving…
-          } @else {
-            <i class="pi pi-save text-xs" aria-hidden="true"></i>
-            {{ state.sourceTeamId() === null ? 'Save team' : 'Save changes' }}
-          }
-        </button>
-      } @else {
-        <a
-          routerLink="/auth/login"
-          [queryParams]="{ redirectTo: '/team-builder' }"
-          class="btn btn-primary"
-        >
-          <i class="pi pi-sign-in text-xs" aria-hidden="true"></i> Log in to save
-        </a>
+<div class="builder">
+  <app-builder-toolbar>
+    <div toolbarTitle class="flex min-w-0 items-center gap-3">
+      <label class="team-name">
+        <span class="sr-only">Team name</span>
+        <input
+          #teamNameInput
+          type="text"
+          class="team-name__input"
+          placeholder="Untitled team"
+          [value]="state.teamName()"
+          (input)="state.setTeamName(teamNameInput.value)"
+          [attr.maxlength]="maxTeamNameLength"
+        />
+        <i class="pi pi-pencil team-name__icon" aria-hidden="true"></i>
+      </label>
+      @if (isAuthenticated() && state.hasUnsavedChanges()) {
+        <span class="unsaved">Unsaved changes</span>
       }
     </div>
-  </div>
 
-  <div aria-live="polite" class="flex flex-col gap-2 empty:hidden">
+    @if (isAuthenticated() && saveBlocker(); as blocker) {
+      <p id="save-blocker" class="flex items-center gap-1.5 text-xs text-muted" aria-live="polite">
+        <i class="pi pi-info-circle text-xs" aria-hidden="true"></i>{{ blocker }}
+      </p>
+    }
+
+    <div class="segmented" role="group" aria-label="Visibility">
+      <button
+        type="button"
+        class="segmented-item"
+        [attr.aria-pressed]="state.isPrivate()"
+        (click)="setPrivate(true)"
+      >
+        <i class="pi pi-lock text-xs" aria-hidden="true"></i> Private
+      </button>
+      <button
+        type="button"
+        class="segmented-item"
+        [attr.aria-pressed]="!state.isPrivate()"
+        (click)="setPrivate(false)"
+      >
+        <i class="pi pi-globe text-xs" aria-hidden="true"></i> Public
+      </button>
+    </div>
+
+    <button type="button" class="btn btn-ghost" (click)="resetAll()" [disabled]="!state.isDirty()">
+      <i class="pi pi-refresh text-xs" aria-hidden="true"></i>
+      {{ state.sourceTeamId() === null ? 'Reset' : 'New team' }}
+    </button>
+
+    @if (isAuthenticated()) {
+      <button
+        type="button"
+        class="btn btn-primary"
+        (click)="save()"
+        [disabled]="!canSave()"
+        [attr.aria-busy]="saving()"
+        [attr.aria-describedby]="saveBlocker() ? 'save-blocker' : null"
+      >
+        @if (saving()) {
+          <i class="pi pi-spin pi-spinner" aria-hidden="true"></i> Saving…
+        } @else {
+          <i class="pi pi-save text-xs" aria-hidden="true"></i>
+          {{ state.sourceTeamId() === null ? 'Save team' : 'Save changes' }}
+        }
+      </button>
+    } @else {
+      <a
+        routerLink="/auth/login"
+        [queryParams]="{ redirectTo: '/team-builder' }"
+        class="btn btn-primary"
+      >
+        <i class="pi pi-sign-in text-xs" aria-hidden="true"></i> Log in to save
+      </a>
+    }
+  </app-builder-toolbar>
+
+  <div aria-live="polite" class="page flex flex-col gap-2 pt-4 empty:hidden">
     @if (savedTeamId(); as teamId) {
       <p class="alert alert-success">
         <i class="pi pi-check-circle" aria-hidden="true"></i>
@@ -117,27 +111,9 @@
     }
   </div>
 
-  <div class="grid grid-cols-1 gap-3 lg:min-h-0 lg:flex-1 lg:grid-cols-2">
-    <section
-      class="card flex flex-col gap-3 px-4 py-3 lg:min-h-0 lg:overflow-hidden"
-      aria-labelledby="selected-heading"
-    >
-      <h2 id="selected-heading" class="eyebrow shrink-0">Selected Pokémon</h2>
-      <div class="flex-1 lg:min-h-0 lg:overflow-y-auto">
-        <app-selected-pokemon
-          [types]="types()"
-          [member]="state.activeMember()"
-          (memberChange)="state.updateActiveMember($event)"
-          (openMovePicker)="onOpenMovePicker($event)"
-          (openItemPicker)="onOpenItemPicker()"
-          (openNaturePicker)="onOpenNaturePicker()"
-          (openAbilityPicker)="onOpenAbilityPicker()"
-        />
-      </div>
-    </section>
-
-    <div class="flex flex-col gap-3 lg:min-h-0 lg:overflow-y-auto">
-      <section class="card flex flex-col px-4 py-3 lg:flex-1">
+  <div class="page builder__grid">
+    <div class="builder__roster">
+      <section class="card" aria-labelledby="team-heading">
         <app-team-grid
           [members]="state.members()"
           [activeIndex]="state.activeIndex()"
@@ -146,11 +122,64 @@
           (slotRemove)="state.removeMember($event)"
         />
       </section>
-      <section class="card flex shrink-0 flex-col gap-3 px-4 py-3" aria-labelledby="spread-heading">
-        <h2 id="spread-heading" class="eyebrow">Stat spread</h2>
+
+      <section class="card builder__roles" aria-labelledby="roles-heading">
+        <header class="card-head">
+          <h2 id="roles-heading" class="card-title">Roles</h2>
+          <span class="text-xs text-subtle">From stats and moves</span>
+        </header>
+        <app-role-spread [members]="state.members()" />
+      </section>
+    </div>
+
+    <section class="card builder__editor" aria-labelledby="selected-heading">
+      <h2 id="selected-heading" class="sr-only">Selected Pokémon</h2>
+      <app-selected-pokemon
+        [types]="types()"
+        [member]="state.activeMember()"
+        (memberChange)="state.updateActiveMember($event)"
+        (openMovePicker)="onOpenMovePicker($event)"
+        (openItemPicker)="onOpenItemPicker()"
+        (openNaturePicker)="onOpenNaturePicker()"
+        (openAbilityPicker)="onOpenAbilityPicker()"
+      >
+        @if (state.activeMember(); as member) {
+          <app-matchup-ledger
+            [member]="member"
+            [chart]="chart()"
+            [types]="chartTypes()"
+            [error]="chartError()"
+          />
+        }
+      </app-selected-pokemon>
+    </section>
+
+    <div class="builder__side">
+      <section class="card" aria-labelledby="spread-heading">
+        <header class="card-head">
+          <h2 id="spread-heading" class="card-title">Stats</h2>
+          @if (state.activeMember(); as member) {
+            <span class="tabular text-xs text-subtle">Lv. {{ member.level }}</span>
+          }
+        </header>
         <app-stat-spread
           [member]="state.activeMember()"
           (memberChange)="state.updateActiveMember($event)"
+        />
+      </section>
+
+      <section class="card builder__coverage" aria-labelledby="coverage-heading">
+        <header class="card-head">
+          <h2 id="coverage-heading" class="card-title">Team coverage</h2>
+          <a routerLink="/team-builder/analysis" class="btn btn-ghost btn-sm">
+            Analysis <i class="pi pi-arrow-right text-xs" aria-hidden="true"></i>
+          </a>
+        </header>
+        <app-team-coverage
+          [members]="state.members()"
+          [chart]="chart()"
+          [types]="chartTypes()"
+          [error]="chartError()"
         />
       </section>
     </div>

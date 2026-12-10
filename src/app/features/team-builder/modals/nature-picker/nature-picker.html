@@ -71,16 +71,26 @@
       </button>
     }
 
-    @if (loading()) {
-      <div class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,170px),1fr))] gap-2.5">
-        @for (skeleton of skeletons(); track $index) {
-          <p-skeleton height="4.5rem"></p-skeleton>
-        }
-      </div>
+    @if (loading() && natures().length === 0) {
+      @if (hasFilters()) {
+        <app-loading-spinner label="Searching natures" />
+      } @else {
+        <div class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,170px),1fr))] gap-2.5">
+          @for (skeleton of skeletons; track $index) {
+            <p-skeleton height="4.5rem"></p-skeleton>
+          }
+        </div>
+      }
     } @else if (natures().length === 0) {
       <p class="text-center text-subtle py-10 text-sm">No natures match those filters.</p>
     } @else {
-      <div class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,170px),1fr))] gap-2.5">
+      @if (loading()) {
+        <div class="loading-bar" aria-hidden="true"></div>
+      }
+      <div
+        class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,170px),1fr))] gap-2.5"
+        [class.is-refreshing]="loading()"
+      >
         @for (nature of natures(); track nature.id) {
           <button
             type="button"
@@ -96,7 +106,7 @@
                 <span class="inline-flex items-center gap-1 text-success">
                   <i class="pi pi-chevron-up"></i>{{ statLabel(effect.up) }}
                 </span>
-                <span class="text-subtle">·</span>
+                <span class="text-subtle">–</span>
                 <span class="inline-flex items-center gap-1 text-danger">
                   <i class="pi pi-chevron-down"></i>{{ statLabel(effect.down) }}
                 </span>

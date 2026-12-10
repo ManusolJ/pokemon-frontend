@@ -25,6 +25,8 @@ import {
 } from '@shared/utils/format-date.util';
 
 import { debouncedText } from '@shared/utils/debounced-text.util';
+import { keepWhileLoading } from '@shared/utils/keep-while-loading.util';
+import { LoadingSpinner } from '@shared/components/loading-spinner/loading-spinner';
 
 const PAGE_SIZE = 10;
 const EMPTY_PLACEHOLDER = '—';
@@ -70,7 +72,7 @@ const TIME_FORMAT_OPTIONS: Intl.DateTimeFormatOptions = {
 };
 
 @Component({
-  imports: [FormsModule, PaginatorModule],
+  imports: [LoadingSpinner, FormsModule, PaginatorModule],
   selector: 'app-admin-logs',
   styleUrl: './admin-logs.css',
   templateUrl: './admin-logs.html',
@@ -171,8 +173,8 @@ export class AdminLogs {
     defaultValue: [],
   });
 
-  protected readonly seedLogs = computed<SeedLogRead[]>(() => this.seedLogsResource.value());
-  protected readonly auditLogs = computed<AuditLogRead[]>(() => this.auditLogsResource.value());
+  protected readonly seedLogs = keepWhileLoading(this.seedLogsResource);
+  protected readonly auditLogs = keepWhileLoading(this.auditLogsResource);
 
   protected readonly isLoading = computed<boolean>(() =>
     this.kind() === LOG_KIND_SEED
@@ -180,7 +182,9 @@ export class AdminLogs {
       : this.auditLogsResource.isLoading(),
   );
 
-  protected readonly skeletons = computed<readonly void[]>(() => Array.from({ length: PAGE_SIZE }));
+  protected readonly shownCount = computed(() =>
+    this.kind() === LOG_KIND_SEED ? this.seedLogs().length : this.auditLogs().length,
+  );
 
   protected readonly searchPlaceholder = computed(() =>
     this.kind() === LOG_KIND_SEED ? 'Search by triggered-by user…' : 'Search by username…',

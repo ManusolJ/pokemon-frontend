@@ -15,7 +15,19 @@
   font-size: 0.875rem;
 }
 
+.type-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--color-muted);
+}
+
 .type-badge__dot {
+  flex-shrink: 0;
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 9999px;

@@ -14,7 +14,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 })
 export class TypeBadge {
   readonly name = input.required<string>();
-  readonly size = input<'dot' | 'sm' | 'md'>('md');
+  readonly size = input<'dot' | 'label' | 'sm' | 'md'>('md');
 
   protected readonly color = computed(() => TYPE_COLORS[this.name().toLowerCase() as PokemonType]);
 }

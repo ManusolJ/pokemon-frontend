@@ -22,9 +22,11 @@
     }
   </div>
 
-  <div grid class="poke-grid">
-    @for (pokemon of items(); track pokemon.id) {
-      <app-pokemon-card [pokemon]="pokemon" />
-    }
+  <div grid class="poke-grid-wrap">
+    <div class="poke-grid">
+      @for (pokemon of items(); track pokemon.id) {
+        <app-pokemon-card [pokemon]="pokemon" />
+      }
+    </div>
   </div>
 </app-list-shell>

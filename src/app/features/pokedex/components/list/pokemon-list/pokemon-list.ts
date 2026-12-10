@@ -29,7 +29,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EMPTY, Subject, catchError, switchMap, tap } from 'rxjs';
 
-const PAGE_SIZE = 21;
+const PAGE_SIZE = 24;
 
 type SpeciesSortField = 'nationalDexNumber' | 'name' | 'sortOrder';
 

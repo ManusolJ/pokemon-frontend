@@ -64,7 +64,7 @@
 
   .sidebar {
     position: static;
-    width: 15rem;
+    width: 18rem;
     flex-shrink: 0;
     overflow-y: auto;
     border-right: 0;
@@ -75,8 +75,9 @@
     transition: none;
   }
 
+  /* The side padding keeps focus rings and chip borders clear of the scroll edge. */
   .sidebar__body {
-    padding: 1.5rem 0;
+    padding: 1.5rem 0.75rem 1.5rem 0.25rem;
     overflow-y: visible;
   }
 }

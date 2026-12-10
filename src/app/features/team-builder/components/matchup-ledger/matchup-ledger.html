@@ -1,0 +1,25 @@
+<section aria-labelledby="matchups-heading">
+  <div class="ledger-head">
+    <h3 id="matchups-heading" class="card-title">Matchups</h3>
+    <span class="text-xs text-subtle">Types only – Tera and abilities not counted</span>
+  </div>
+
+  @if (error()) {
+    <p class="text-sm text-muted">Couldn't load type matchups. Refresh to try again.</p>
+  } @else if (!chart()) {
+    <p class="text-sm text-subtle">Loading matchups…</p>
+  } @else {
+    <dl class="ledger">
+      @for (row of rows(); track row.label) {
+        <div class="ledger__row">
+          <dt class="ledger__mult tabular" [class]="'is-' + row.tone">{{ row.label }}</dt>
+          <dd class="ledger__types">
+            @for (type of row.types; track type.id) {
+              <app-type-badge [name]="type.name" size="label" />
+            }
+          </dd>
+        </div>
+      }
+    </dl>
+  }
+</section>

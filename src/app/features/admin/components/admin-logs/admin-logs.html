@@ -84,13 +84,12 @@
     }
   </div>
 
-  @if (isLoading()) {
-    <div class="rows" aria-busy="true">
-      @for (skeleton of skeletons(); track $index) {
-        <div class="row row--skeleton"><div class="skeleton-block"></div></div>
-      }
-    </div>
+  @if (isLoading() && shownCount() === 0) {
+    <app-loading-spinner label="Loading logs" />
   } @else {
+    @if (isLoading()) {
+      <div class="loading-bar" aria-hidden="true"></div>
+    }
     @switch (kind()) {
       @case (logKindSeed) {
         @if (seedLogs().length === 0) {
@@ -100,7 +99,7 @@
             <p class="text-sm">Try loosening the filters above.</p>
           </div>
         } @else {
-          <ul class="rows">
+          <ul class="rows" [class.is-refreshing]="isLoading()">
             @for (log of seedLogs(); track log.id) {
               <li class="row row--seed">
                 <span class="tabular text-xs text-subtle">#{{ log.id }}</span>
@@ -141,7 +140,7 @@
             <p class="text-sm">Try loosening the filters above.</p>
           </div>
         } @else {
-          <ul class="rows">
+          <ul class="rows" [class.is-refreshing]="isLoading()">
             @for (log of auditLogs(); track log.id) {
               <li class="row row--audit">
                 <span class="tabular text-xs text-subtle">#{{ log.id }}</span>
@@ -153,7 +152,7 @@
                     {{ log.username }}
                     @if (log.actorId !== null) {
                       <span class="tabular text-xs font-normal text-subtle" title="Account id">
-                        · account {{ log.actorId }}
+                        – account {{ log.actorId }}
                       </span>
                     }
                   </span>

@@ -1,11 +1,105 @@
 :host {
   display: block;
   width: 100%;
-  max-width: 48rem;
+}
+
+.seed {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding-block: 1.5rem;
+}
+
+.seed__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.counts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  padding: 1rem;
+}
+
+/* Each tile borrows a type colour, so the row reads as Pokédex data at a glance. */
+.count {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-control);
+  background: color-mix(in oklab, var(--count-color) 6%, transparent);
+  transition:
+    border-color 150ms ease-out,
+    background-color 150ms ease-out;
+}
+
+.count:hover {
+  border-color: color-mix(in oklab, var(--count-color) 50%, transparent);
+  background: color-mix(in oklab, var(--count-color) 12%, transparent);
+}
+
+.count__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 9999px;
+  color: var(--count-color);
+  background: color-mix(in oklab, var(--count-color) 16%, transparent);
+}
+
+.count__value {
+  font-size: var(--text-xl);
+  line-height: var(--text-xl--line-height);
+  font-weight: 600;
+  color: var(--color-content);
+}
+
+.count__pending {
+  display: inline-block;
+  width: 3rem;
+  height: 1rem;
+  border-radius: var(--radius-control);
+  background: var(--color-fill-strong);
+  animation: count-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes count-pulse {
+  50% {
+    opacity: 0.4;
+  }
 }
 
 .danger {
   border-color: color-mix(in oklab, var(--color-danger) 40%, var(--color-line));
+}
+
+.last-run {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem 1.25rem 1.25rem;
+}
+
+.last-run__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.last-run__figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-line);
 }
 
 .meta-row {
@@ -24,4 +118,22 @@
   font-size: 0.875rem;
   color: var(--color-content);
   overflow-wrap: anywhere;
+}
+
+@media (width >= 40rem) {
+  .counts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (width >= 64rem) {
+  .seed__grid {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+
+@media (width >= 80rem) {
+  .counts {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
 }

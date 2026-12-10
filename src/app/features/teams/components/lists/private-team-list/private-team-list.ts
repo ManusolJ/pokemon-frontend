@@ -23,6 +23,7 @@ import { describeHttpError } from '@shared/utils/http-error.util';
 import { Modal } from '@shared/components/modal/modal';
 
 import { debouncedText } from '@shared/utils/debounced-text.util';
+import { keepWhileLoading } from '@shared/utils/keep-while-loading.util';
 
 import { PrivateTeamCard } from '@features/teams/components/private-team-card/private-team-card';
 import { ReplaceDraftModal } from '@features/teams/components/replace-draft-modal/replace-draft-modal';
@@ -137,7 +138,7 @@ export class PrivateTeamList {
     defaultValue: [],
   });
 
-  protected readonly items = this.teamResource.value;
+  protected readonly items = keepWhileLoading(this.teamResource);
   protected readonly loading = computed(() => this.teamResource.isLoading());
 
   protected onSearchInput(value: string): void {
@@ -309,6 +310,8 @@ export class PrivateTeamList {
   }
 
   private replaceItem(team: TeamSummary): void {
-    this.items.update((arr) => arr.map((entry) => (entry.id === team.id ? team : entry)));
+    this.teamResource.value.update((arr) =>
+      arr.map((entry) => (entry.id === team.id ? team : entry)),
+    );
   }
 }

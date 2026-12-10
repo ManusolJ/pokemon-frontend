@@ -19,7 +19,7 @@
       <div class="min-w-0 flex-1">
         <h1 class="page-title truncate">{{ currentUser.username }}</h1>
         <p class="mt-0.5 text-sm text-muted">
-          {{ currentUser.email }} · Member since {{ memberSince() }}
+          {{ currentUser.email }} – Member since {{ memberSince() }}
         </p>
       </div>
       <span class="badge" [class.badge-accent]="isAdmin()">{{
@@ -213,7 +213,7 @@
                 } @else if (newPassword.hasError('minlength')) {
                   Must be at least {{ minPasswordLength }} characters.
                 } @else {
-                  Too long — keep it under {{ maxPasswordLength }} characters (accented letters and
+                  Too long – keep it under {{ maxPasswordLength }} characters (accented letters and
                   emoji count double).
                 }
               </p>

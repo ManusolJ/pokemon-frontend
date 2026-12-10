@@ -1,15 +1,27 @@
 <div class="flex flex-col gap-6 pb-4">
   <div class="flex h-8 items-center justify-between">
-    <h2 class="text-base font-bold text-content">Filters</h2>
+    <h2 class="flex items-center gap-2 text-base font-bold text-content">
+      Filters
+      @if (activeCount() > 0) {
+        <span class="filter-count tabular">{{ activeCount() }}</span>
+      }
+    </h2>
     @if (activeCount() > 0) {
-      <button type="button" (click)="reset()" class="btn btn-ghost btn-sm -mr-3">Clear all</button>
+      <button type="button" (click)="reset()" class="btn btn-ghost btn-sm -mr-2">Clear all</button>
     }
   </div>
 
-  @for (field of fields(); track $index; let i = $index) {
+  @for (entry of entries(); track entry.generation + '-' + $index; let i = $index) {
+    @let field = entry.field;
     <div class="flex flex-col gap-2">
       @if (field.label && field.kind !== 'search' && field.kind !== 'toggle') {
-        <span [id]="idPrefix + i" class="eyebrow">{{ field.label }}</span>
+        <span [id]="idPrefix + i" class="eyebrow filter-label">
+          {{ field.label }}
+          @if (isFieldActive(field)) {
+            <span class="filter-label__dot" aria-hidden="true"></span>
+            <span class="sr-only">(in use)</span>
+          }
+        </span>
       }
 
       @switch (field.kind) {
@@ -21,6 +33,7 @@
               #searchInput
               type="search"
               class="input"
+              [class.is-set]="isFieldActive(field)"
               [placeholder]="field.placeholder ?? 'Search'"
               (input)="onSearch(field, searchInput.value)"
             />
@@ -50,6 +63,7 @@
           <select
             #selectInput
             class="input"
+            [class.is-set]="isFieldActive(field)"
             [attr.aria-labelledby]="idPrefix + i"
             (change)="onSelect(field, selectInput.value)"
           >
@@ -69,6 +83,7 @@
               type="number"
               inputmode="numeric"
               class="input tabular"
+              [class.is-set]="isKeyActive(field.minKey)"
               aria-label="Minimum"
               placeholder="Min"
               [min]="field.min ?? null"
@@ -82,6 +97,7 @@
               type="number"
               inputmode="numeric"
               class="input tabular"
+              [class.is-set]="isKeyActive(field.maxKey)"
               aria-label="Maximum"
               placeholder="Max"
               [min]="field.min ?? null"

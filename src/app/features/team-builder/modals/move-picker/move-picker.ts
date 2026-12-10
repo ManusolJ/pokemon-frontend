@@ -12,8 +12,9 @@ import { Modal } from '@shared/components/modal/modal';
 import { TypeBadge } from '@shared/components/type-badge/type-badge';
 
 import { getTypeColor } from '@shared/utils/get-type-color.util';
+import { keepWhileLoading } from '@shared/utils/keep-while-loading.util';
+import { LoadingSpinner } from '@shared/components/loading-spinner/loading-spinner';
 
-import { SkeletonModule } from 'primeng/skeleton';
 import { PaginatorModule, PaginatorState } from 'primeng/paginator';
 
 import { map, of, tap } from 'rxjs';
@@ -57,7 +58,7 @@ const CATEGORY_OPTIONS: ReadonlyArray<{ readonly id: MoveCategoryFilter; readonl
   ];
 
 @Component({
-  imports: [Modal, TypeBadge, NameNormalizerPipe, PaginatorModule, SkeletonModule],
+  imports: [Modal, TypeBadge, NameNormalizerPipe, PaginatorModule, LoadingSpinner],
   selector: 'app-move-picker',
   styleUrl: './move-picker.css',
   templateUrl: './move-picker.html',
@@ -78,7 +79,6 @@ export class MovePicker {
   protected readonly pageSize = PAGE_SIZE;
   protected readonly sortOptions = SORT_OPTIONS;
   protected readonly categoryOptions = CATEGORY_OPTIONS;
-  protected readonly skeletons = computed<readonly void[]>(() => Array.from({ length: PAGE_SIZE }));
 
   private readonly searchText = debouncedText(() => this.currentPage.set(0));
   protected readonly query = this.searchText.live;
@@ -131,7 +131,7 @@ export class MovePicker {
   });
 
   protected readonly types = computed(() => this.typesResource.value());
-  protected readonly moves = computed(() => this.movesResource.value());
+  protected readonly moves = keepWhileLoading(this.movesResource);
   protected readonly loading = computed(() => this.movesResource.isLoading());
   protected readonly disabledSet = computed(() => new Set(this.disabledMoveIds()));
 

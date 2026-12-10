@@ -1,47 +1,30 @@
 @if (groups().length === 0) {
-  <div class="flex h-full flex-col items-center justify-center gap-2.5 text-center text-muted">
-    <span
-      class="inline-flex items-center justify-center size-11 rounded-xl bg-fill border border-solid border-line text-subtle"
-      aria-hidden="true"
-    >
-      <i class="pi pi-users text-lg"></i>
-    </span>
+  <div class="message">
     <p class="text-sm font-semibold text-content">No team yet</p>
-    <p class="text-xs max-w-64 leading-5">
-      Add Pokémon and pick their moves to classify each one's role.
-    </p>
+    <p class="text-sm text-muted">Add Pokémon and pick their moves to classify each one's role.</p>
   </div>
 } @else {
-  <div class="flex flex-col gap-2 h-full overflow-auto pr-1">
+  <ul class="roles">
     @for (group of groups(); track group.role.key) {
-      <section class="role-card" [attr.data-tone]="group.role.tone">
-        <header class="role-card__head">
-          <span class="role-dot"></span>
-          <span class="text-sm font-bold text-content whitespace-nowrap">
-            {{ group.role.label }}
-          </span>
-          <span class="role-card__count tabular tabular-nums">
-            {{ group.members.length }}
-          </span>
-        </header>
-        <div class="flex flex-wrap gap-1.5">
-          @for (member of group.members; track member.pokemonId) {
-            <span class="member-chip">
-              <span class="member-chip__art">
-                <img
-                  [src]="spriteFor(member)"
-                  [alt]="member.name"
-                  class="w-full h-full object-contain"
-                  loading="lazy"
-                />
-              </span>
-              <span class="text-xs font-bold capitalize text-content leading-none">
-                {{ displayName(member) }}
-              </span>
-            </span>
-          }
+      <li class="role">
+        <div class="role__head">
+          <span class="card-title">{{ group.role.label }}</span>
+          <span class="tabular text-xs text-subtle">{{ group.members.length }}</span>
         </div>
-      </section>
+        <ul class="chips">
+          @for (member of group.members; track member.pokemonId) {
+            <li class="chip-member">
+              <img
+                [src]="spriteFor(member)"
+                [alt]="member.name"
+                class="chip-member__art"
+                loading="lazy"
+              />
+              <span class="truncate capitalize">{{ displayName(member) }}</span>
+            </li>
+          }
+        </ul>
+      </li>
     }
-  </div>
+  </ul>
 }

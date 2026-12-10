@@ -10,13 +10,14 @@ import { TeamMember } from '@shared/interfaces/team-builder/member/team-member.i
 import { DefenderEntry } from '@shared/interfaces/team-builder/analysis/defender-entry.interface';
 import { EffectivenessChart } from '@shared/interfaces/team-builder/analysis/effectiveness-chart.interface';
 
+import { TypeBadge } from '@shared/components/type-badge/type-badge';
+
 import {
   bucketOf,
   isDamagingMove,
   getUniqueMoveTypes,
   buildBestOffensiveMultiplier,
 } from '@shared/utils/analysis.util';
-import { getTypeColor } from '@shared/utils/get-type-color.util';
 
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
@@ -30,13 +31,14 @@ const MULTIPLIER_LABELS: Readonly<Record<string, string>> = {
 };
 
 @Component({
-  imports: [],
+  imports: [TypeBadge],
   selector: 'app-offensive-coverage',
   styleUrl: './offensive-coverage.css',
   templateUrl: './offensive-coverage.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class OffensiveCoverage {
+  readonly loading = input<boolean>(false);
   readonly chart = input.required<EffectivenessChart>();
   readonly allTypes = input.required<readonly TypeRead[]>();
   readonly members = input.required<ReadonlyArray<TeamMember | null>>();
@@ -57,10 +59,6 @@ export class OffensiveCoverage {
   );
 
   protected readonly totalCount = computed(() => this.allTypes().length);
-
-  protected getTypeColor(type: string): string {
-    return getTypeColor(type);
-  }
 
   private teamHasAnyDamagingMove(): boolean {
     for (const member of this.members()) {

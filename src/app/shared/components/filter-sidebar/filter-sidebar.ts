@@ -10,6 +10,7 @@ import {
   inject,
   output,
   signal,
+  computed,
   Component,
   DestroyRef,
   ChangeDetectionStrategy,
@@ -32,6 +33,13 @@ let nextId = 0;
 export class FilterSidebar {
   protected readonly state = signal<FilterState>({});
 
+  // The inputs are not bound to the state, so a reset hands the loop new entries and it rebuilds them empty.
+  private readonly generation = signal(0);
+  protected readonly entries = computed(() => {
+    const generation = this.generation();
+    return this.fields().map((field) => ({ field, generation }));
+  });
+
   protected readonly idPrefix = `filter-${nextId++}-`;
 
   readonly fields = input.required<readonly FilterField[]>();
@@ -43,8 +51,19 @@ export class FilterSidebar {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.emitTimer));
   }
 
-  protected activeCount(): number {
-    return Object.values(this.state()).filter(isApplied).length;
+  protected readonly activeCount = computed(
+    () => this.fields().filter((field) => this.isFieldActive(field)).length,
+  );
+
+  protected isFieldActive(field: FilterField): boolean {
+    if (field.kind === 'range') {
+      return this.isKeyActive(field.minKey) || this.isKeyActive(field.maxKey);
+    }
+    return this.isKeyActive(field.key);
+  }
+
+  protected isKeyActive(key: string | undefined): boolean {
+    return isApplied(this.currentValue(key));
   }
 
   protected currentValue(key: string | undefined): FilterValue | undefined {
@@ -118,6 +137,7 @@ export class FilterSidebar {
 
   protected reset(): void {
     this.state.set({});
+    this.generation.update((value) => value + 1);
     this.emitNow();
   }
 

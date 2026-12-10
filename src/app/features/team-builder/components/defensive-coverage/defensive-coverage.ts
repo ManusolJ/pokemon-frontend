@@ -5,7 +5,8 @@ import { AttackerRow } from '@shared/interfaces/team-builder/analysis/attacker-r
 import { BucketCounts } from '@shared/interfaces/team-builder/analysis/bucket-counts.interface';
 import { EffectivenessChart } from '@shared/interfaces/team-builder/analysis/effectiveness-chart.interface';
 
-import { getTypeColor } from '@shared/utils/get-type-color.util';
+import { TypeBadge } from '@shared/components/type-badge/type-badge';
+
 import { buildDefensiveCoverage } from '@shared/utils/analysis.util';
 
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
@@ -14,7 +15,7 @@ const TEAM_SLOT_COUNT = 6;
 const EMPTY_BUCKET: BucketCounts = { super: 0, neutral: 0, resist: 0, immune: 0 };
 
 @Component({
-  imports: [],
+  imports: [TypeBadge],
   selector: 'app-defensive-coverage',
   styleUrl: './defensive-coverage.css',
   templateUrl: './defensive-coverage.html',
@@ -35,10 +36,6 @@ export class DefensiveCoverage {
   protected readonly resistTypeCount = computed(
     () => this.rows().filter((row) => row.resist > 0 || row.immune > 0).length,
   );
-
-  protected getTypeColor(type: string): string {
-    return getTypeColor(type);
-  }
 
   private buildRows(): readonly AttackerRow[] {
     const counts = buildDefensiveCoverage(this.members(), this.chart(), this.allTypes());

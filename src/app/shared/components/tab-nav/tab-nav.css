@@ -25,7 +25,7 @@
 
 .tab-link.is-active {
   color: var(--color-content);
-  border-bottom-color: var(--color-accent);
+  border-bottom-color: var(--color-highlight);
 }
 
 .tab-link .pi {
@@ -33,5 +33,5 @@
 }
 
 .tab-link.is-active .pi {
-  color: var(--color-accent);
+  color: var(--color-highlight-ink);
 }

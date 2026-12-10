@@ -3,6 +3,7 @@
   title="Community teams"
   noun="teams"
   [hideSidebar]="true"
+  placeholder="spinner"
   [page]="page()"
   [pageSize]="pageSize"
   [loading]="loading()"
@@ -38,7 +39,7 @@
   </div>
 
   <div grid class="team-grid">
-    @for (team of teams(); track team.id) {
+    @for (team of shownTeams(); track team.id) {
       <app-team-card [team]="team" (likeToggle)="onLikeToggle($event)" />
     }
   </div>

@@ -257,6 +257,67 @@
     padding-inline-start: 2.25rem;
   }
 
+  .picker-button {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    height: 2rem;
+    padding-inline: 0.75rem;
+    border: 1px solid var(--color-line-control);
+    border-radius: var(--radius-control);
+    background-color: var(--color-field);
+    text-align: left;
+    color: var(--color-content);
+    cursor: pointer;
+    transition: border-color 150ms ease-out;
+  }
+
+  .picker-button:hover:not(:disabled) {
+    border-color: color-mix(in oklab, var(--color-content) 30%, transparent);
+  }
+
+  .picker-button:disabled {
+    border-color: var(--color-line);
+    background-color: var(--color-raised);
+    cursor: not-allowed;
+  }
+
+  .picker-button__value {
+    display: flex;
+    flex: 1;
+    align-items: baseline;
+    gap: 0.5rem;
+    min-width: 0;
+    overflow: hidden;
+    font-size: var(--text-sm);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .picker-button__placeholder {
+    flex: 1;
+    font-size: var(--text-sm);
+    color: var(--color-subtle);
+  }
+
+  .picker-button:disabled .picker-button__placeholder {
+    color: var(--color-disabled);
+  }
+
+  .picker-button__sprite {
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-left: -0.25rem;
+    object-fit: contain;
+    image-rendering: pixelated;
+  }
+
+  .picker-button__icon {
+    font-size: var(--text-xs);
+    color: var(--color-subtle);
+  }
+
   .alert {
     display: flex;
     align-items: flex-start;
@@ -307,6 +368,26 @@
 
   .card-raised {
     background-color: var(--color-raised);
+  }
+
+  .card-head {
+    display: flex;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 0.75rem;
+    min-height: 3rem;
+    padding: 0.5rem 1rem;
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .card-title {
+    white-space: nowrap;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: 600;
+    color: var(--color-content);
   }
 
   .card-interactive {
@@ -420,8 +501,8 @@
   .segmented-item[aria-checked='true'],
   .segmented-item[aria-selected='true'],
   .segmented-item.is-active {
-    color: var(--color-content);
-    background-color: var(--color-raised);
+    color: var(--color-highlight-ink);
+    background-color: var(--color-highlight-soft);
   }
 
   /* Toggleable filter chip. */
@@ -452,9 +533,9 @@
   .chip[aria-pressed='true'],
   .chip[aria-checked='true'],
   .chip.is-active {
-    color: var(--color-content);
-    border-color: var(--color-accent);
-    background-color: color-mix(in oklab, var(--color-accent) 12%, transparent);
+    color: var(--color-highlight-ink);
+    border-color: var(--color-highlight);
+    background-color: var(--color-highlight-soft);
   }
 
   .chip-sm {
@@ -552,6 +633,53 @@
     border-top: 1px solid var(--color-line);
   }
 
+  /* Results stay readable while the next page loads; the delay keeps quick answers from flickering. */
+  .is-refreshing {
+    opacity: 0.55;
+    pointer-events: none;
+    transition: opacity 150ms ease-out 150ms;
+  }
+
+  /* Sticks to the top of its scroll area; the negative margin keeps it from pushing content down. */
+  .loading-bar {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    height: 2px;
+    margin-bottom: -2px;
+    overflow: hidden;
+    border-radius: 9999px;
+    background-color: var(--color-highlight-soft);
+  }
+
+  .loading-bar::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    width: 35%;
+    border-radius: inherit;
+    background-color: var(--color-highlight);
+    animation: loading-bar 1.1s ease-in-out infinite;
+  }
+
+  @keyframes loading-bar {
+    from {
+      transform: translateX(-100%);
+    }
+
+    to {
+      transform: translateX(300%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .loading-bar::after {
+      width: 100%;
+      animation: none;
+    }
+  }
+
   .collapsible {
     display: grid;
     grid-template-rows: 0fr;
@@ -569,6 +697,20 @@
   .tabular {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
+  }
+
+  .p-paginator {
+    background: transparent;
+  }
+
+  .p-paginator .p-paginator-page {
+    font-weight: 500;
+  }
+
+  .p-paginator .p-paginator-page.p-paginator-page-selected {
+    color: var(--color-highlight-ink);
+    background-color: var(--color-highlight-soft);
+    box-shadow: inset 0 0 0 1px var(--color-highlight);
   }
 
   /* PrimeNG's toast is a fixed 25rem; on phones it spans the screen with the page gutter instead. */

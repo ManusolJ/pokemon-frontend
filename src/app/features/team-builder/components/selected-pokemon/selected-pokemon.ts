@@ -8,7 +8,6 @@ import { MAX_NICKNAME_LENGTH } from '@shared/constants/teams.constants';
 import { MoveRead } from '@shared/interfaces/pokemon/move/move-read.interface';
 import { TypeRead } from '@shared/interfaces/pokemon/type/type-read.interface';
 import { TeamMember } from '@shared/interfaces/team-builder/member/team-member.interface';
-import { CategoryMeta } from '@shared/interfaces/team-builder/move/category-meta.interface';
 import { SearchableOption } from '@shared/interfaces/ui/generic/searchable-option.interface';
 import { MoveCategoryKey } from '@shared/interfaces/ui/move-detail/move-category-key.interface';
 
@@ -25,10 +24,10 @@ import { ChangeDetectionStrategy, Component, computed, effect, input, output } f
 
 const DEFAULT_CATEGORY_KEY: MoveCategoryKey = 'status';
 
-const CATEGORY_META: Record<MoveCategoryKey, CategoryMeta> = {
-  status: { abbr: 'STA', class: 'move-row__cat--stat' },
-  special: { abbr: 'SPC', class: 'move-row__cat--spec' },
-  physical: { abbr: 'PHY', class: 'move-row__cat--phys' },
+const CATEGORY_LABELS: Record<MoveCategoryKey, string> = {
+  status: 'Status',
+  special: 'Special',
+  physical: 'Physical',
 };
 
 const MEGA_NAME_SEGMENT = 'mega';
@@ -60,8 +59,8 @@ export class SelectedPokemon {
 
   protected readonly accent = computed(() => getTypeColor(this.member()?.primaryType.name));
 
-  protected readonly secondaryAccent = computed(() =>
-    getTypeColor(this.member()?.secondaryType?.name ?? this.member()?.primaryType.name),
+  protected readonly moveCount = computed(
+    () => this.member()?.moves.filter((move) => move !== null).length ?? 0,
   );
 
   protected readonly teraOptions = computed<SearchableOption[]>(() =>
@@ -80,8 +79,12 @@ export class SelectedPokemon {
       return null;
     }
     const effect = natureEffect(nature);
-    return effect ? `+${statLabel(effect.up)} · −${statLabel(effect.down)}` : 'Neutral';
+    return effect ? `+${statLabel(effect.up)}, −${statLabel(effect.down)}` : 'Neutral';
   });
+
+  protected readonly dexNumber = computed(() =>
+    String(this.member()?.species.nationalDexNumber ?? 0).padStart(4, '0'),
+  );
 
   protected readonly isMega = computed(() => {
     const name = this.member()?.name;
@@ -128,16 +131,9 @@ export class SelectedPokemon {
     this.patchMember({ teraType: findById(this.types(), id) });
   }
 
-  protected moveAccent(move: MoveRead | null): string {
-    return getTypeColor(move?.type?.name);
-  }
-
-  protected categoryClass(move: MoveRead | null): string {
-    return this.categoryMeta(move).class;
-  }
-
-  protected categoryAbbr(move: MoveRead | null): string {
-    return this.categoryMeta(move).abbr;
+  protected categoryLabel(move: MoveRead): string {
+    const key = (move.category?.toLowerCase() ?? DEFAULT_CATEGORY_KEY) as MoveCategoryKey;
+    return CATEGORY_LABELS[key] ?? CATEGORY_LABELS[DEFAULT_CATEGORY_KEY];
   }
 
   /** The shiny artwork when chosen, falling back to the regular one for forms without it. */
@@ -167,11 +163,6 @@ export class SelectedPokemon {
       return;
     }
     this.memberChange.emit({ ...member, ...patch });
-  }
-
-  private categoryMeta(move: MoveRead | null): CategoryMeta {
-    const key = (move?.category?.toLowerCase() ?? DEFAULT_CATEGORY_KEY) as MoveCategoryKey;
-    return CATEGORY_META[key] ?? CATEGORY_META[DEFAULT_CATEGORY_KEY];
   }
 }
 

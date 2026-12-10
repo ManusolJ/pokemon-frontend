@@ -41,7 +41,7 @@
 
           @if (mode === 'own') {
             <p class="mt-2 text-sm text-muted">
-              Created {{ createdLabel() }} · Edited {{ updatedLabel() }} · {{ filled() }}/{{
+              Created {{ createdLabel() }} – Edited {{ updatedLabel() }} – {{ filled() }}/{{
                 slotCount
               }}
               slots filled
@@ -175,7 +175,7 @@
             class="flex min-h-24 items-center justify-center gap-2 rounded-xl border border-dashed border-line-strong text-sm text-muted"
           >
             <i class="pi pi-plus text-xs" aria-hidden="true"></i>
-            {{ slotsRemaining() }} empty {{ slotsRemaining() === 1 ? 'slot' : 'slots' }} — edit in
+            {{ slotsRemaining() }} empty {{ slotsRemaining() === 1 ? 'slot' : 'slots' }} – edit in
             the builder to fill
           </div>
         }

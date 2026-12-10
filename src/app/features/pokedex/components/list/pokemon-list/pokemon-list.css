@@ -3,8 +3,43 @@
   height: 100%;
 }
 
+/* Column counts stay at divisors of the page size, so every full page ends on a full row. */
+.poke-grid-wrap {
+  container: poke-grid / inline-size;
+}
+
 .poke-grid {
   display: grid;
   gap: 1rem;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@container poke-grid (width >= 23rem) {
+  .poke-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container poke-grid (width >= 35rem) {
+  .poke-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container poke-grid (width >= 47rem) {
+  .poke-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@container poke-grid (width >= 71rem) {
+  .poke-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+@container poke-grid (width >= 95rem) {
+  .poke-grid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
 }

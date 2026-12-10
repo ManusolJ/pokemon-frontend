@@ -1,0 +1,22 @@
+<div class="page toolbar">
+  <div class="toolbar__lead">
+    <nav class="toolbar__tabs" aria-label="Team Builder sections">
+      @for (tab of tabs; track tab.path) {
+        <a
+          [routerLink]="tab.path"
+          routerLinkActive="is-active"
+          ariaCurrentWhenActive="page"
+          class="toolbar__tab"
+        >
+          {{ tab.label }}
+        </a>
+      }
+    </nav>
+    <div class="toolbar__title">
+      <ng-content select="[toolbarTitle]" />
+    </div>
+  </div>
+  <div class="toolbar__actions">
+    <ng-content />
+  </div>
+</div>

@@ -9,6 +9,8 @@ import { SearchableOption } from '@shared/interfaces/ui/generic/searchable-optio
 import { NatureService } from '@core/services/nature.service';
 
 import { Modal } from '@shared/components/modal/modal';
+import { keepWhileLoading } from '@shared/utils/keep-while-loading.util';
+import { LoadingSpinner } from '@shared/components/loading-spinner/loading-spinner';
 
 import { SkeletonModule } from 'primeng/skeleton';
 import { PaginatorModule, PaginatorState } from 'primeng/paginator';
@@ -28,6 +30,7 @@ import {
 } from '@angular/core';
 
 const PAGE_SIZE = 30;
+const NATURE_COUNT = 25;
 
 const STAT_OPTIONS: readonly SearchableOption[] = [
   { label: 'Attack', value: 'attack' },
@@ -46,7 +49,7 @@ const STAT_LABEL_BY_KEY: Readonly<Partial<Record<StatName, string>>> = {
 };
 
 @Component({
-  imports: [Modal, NameNormalizerPipe, PaginatorModule, SkeletonModule],
+  imports: [Modal, NameNormalizerPipe, PaginatorModule, SkeletonModule, LoadingSpinner],
   selector: 'app-nature-picker',
   styleUrl: './nature-picker.css',
   templateUrl: './nature-picker.html',
@@ -63,7 +66,7 @@ export class NaturePicker {
 
   protected readonly pageSize = PAGE_SIZE;
   protected readonly statOptions = STAT_OPTIONS;
-  protected readonly skeletons = computed<readonly void[]>(() => Array.from({ length: PAGE_SIZE }));
+  protected readonly skeletons = Array.from({ length: NATURE_COUNT });
 
   protected readonly currentPage = signal(0);
   protected readonly totalRecords = signal(0);
@@ -104,7 +107,7 @@ export class NaturePicker {
     defaultValue: [],
   });
 
-  protected readonly natures = computed(() => this.naturesResource.value());
+  protected readonly natures = keepWhileLoading(this.naturesResource);
   protected readonly loading = computed(() => this.naturesResource.isLoading());
   protected readonly hasFilters = computed(
     () =>

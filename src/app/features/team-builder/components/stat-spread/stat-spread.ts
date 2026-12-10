@@ -51,6 +51,14 @@ export class StatSpread {
 
   protected readonly overBudget = computed(() => this.usedEvs() > EV_TOTAL_MAX);
 
+  protected readonly budgetLabel = computed(() => {
+    const left = EV_TOTAL_MAX - this.usedEvs();
+    if (left < 0) {
+      return `${-left} EVs over the limit`;
+    }
+    return left === 0 ? 'All EVs assigned' : `${left} EVs left`;
+  });
+
   protected readonly calculatedStats = computed<StatSpreadValues | null>(() => {
     const member = this.member();
     if (!member?.baseStats) {
@@ -113,6 +121,16 @@ export class StatSpread {
       return;
     }
     this.memberChange.emit({ ...member, evs: { ...member.evs, [key]: next } });
+  }
+
+  protected canRaise(key: StatKey): boolean {
+    const member = this.member();
+    if (!member) {
+      return false;
+    }
+    const current = member.evs[key];
+    const ceiling = Math.min(EV_PER_STAT_MAX, EV_TOTAL_MAX - (this.usedEvs() - current));
+    return current < ceiling;
   }
 
   protected max(key: StatKey): void {

@@ -1,20 +1,39 @@
 <footer class="shrink-0 border-t border-line bg-bg">
-  <div class="page flex h-10 items-center justify-between gap-4 text-xs text-muted">
-    <span class="truncate">PokeTeam Builder is a non-commercial fan project</span>
+  <div class="page footer-bar">
+    <div class="flex min-w-0 items-center gap-2">
+      <img src="/favicon.ico" alt="" class="size-4 shrink-0" />
+      <p class="hidden min-w-0 truncate sm:block">
+        <span class="font-semibold text-content">PokeTeam Builder</span>
+      </p>
+    </div>
+
     <button
       type="button"
       (click)="toggle()"
       [attr.aria-expanded]="expanded()"
       aria-controls="footer-content"
-      class="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-2 font-semibold hover:bg-fill hover:text-content"
+      class="footer-toggle"
     >
-      {{ expanded() ? 'Less' : 'More' }}
+      Information
       <i
-        class="pi pi-chevron-up text-xs transition-transform"
+        class="pi pi-chevron-up text-[0.625rem] transition-transform"
         [class.rotate-180]="expanded()"
         aria-hidden="true"
       ></i>
     </button>
+
+    <nav class="footer-links" aria-label="Footer">
+      <a routerLink="/about" class="footer-link">About</a>
+      <a routerLink="/contact" class="footer-link">Contact</a>
+      <a
+        href="https://github.com/ManusolJ"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="footer-link"
+      >
+        <i class="pi pi-github text-xs" aria-hidden="true"></i> GitHub
+      </a>
+    </nav>
   </div>
 
   <div
@@ -24,29 +43,50 @@
     [class.is-open]="expanded()"
   >
     <div>
-      <div
-        class="page flex flex-col gap-3 pb-5 text-sm text-muted sm:flex-row sm:items-start sm:justify-between"
-      >
-        <div class="flex flex-col gap-1">
-          <p class="font-semibold text-content">PokeTeam Builder &copy; 2025</p>
-          <p>Built by Manuel Soler Juan</p>
-          <p class="flex flex-wrap gap-x-4 gap-y-1">
-            <a routerLink="/about" class="link">About</a>
-            <a routerLink="/contact" class="link">Contact</a>
-            <a
-              href="https://github.com/ManusolJ"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="link"
-              >GitHub</a
+      <div class="border-t border-line bg-surface">
+        <div class="page footer-panel">
+          <section class="footer-panel__brand">
+            <p class="font-semibold text-content">PokeTeam Builder &copy; 2025</p>
+            <p>Built by Manuel Soler Juan</p>
+            <a href="mailto:manusolerj@gmail.com" class="footer-link"
+              >manusolerj&commat;gmail.com</a
             >
-            <a href="mailto:manusolerj@gmail.com" class="link">manusolerj&commat;gmail.com</a>
-          </p>
+          </section>
+
+          <section>
+            <h2 class="eyebrow">Explore</h2>
+            <ul class="footer-list">
+              <li><a routerLink="/team-builder" class="footer-link">Team Builder</a></li>
+              <li><a routerLink="/pokedex" class="footer-link">Pokédex</a></li>
+              <li><a routerLink="/teams" class="footer-link">Teams</a></li>
+            </ul>
+          </section>
+
+          <section>
+            <h2 class="eyebrow">Project</h2>
+            <ul class="footer-list">
+              <li><a routerLink="/about" class="footer-link">About</a></li>
+              <li><a routerLink="/contact" class="footer-link">Contact</a></li>
+              <li>
+                <a
+                  href="https://github.com/ManusolJ"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="footer-link"
+                  >GitHub</a
+                >
+              </li>
+            </ul>
+          </section>
+
+          <section class="footer-panel__legal">
+            <h2 class="eyebrow">Legal</h2>
+            <p class="mt-2 text-xs leading-relaxed text-subtle">
+              Not affiliated with Nintendo, Game Freak or The Pokémon Company. Pokémon and related
+              content are &copy; their respective owners. Game data from PokeAPI.
+            </p>
+          </section>
         </div>
-        <p class="max-w-md text-xs leading-relaxed text-subtle">
-          Not affiliated with Nintendo, Game Freak or The Pokémon Company. Pokémon and related
-          content are &copy; their respective owners. Game data from PokeAPI.
-        </p>
       </div>
     </div>
   </div>

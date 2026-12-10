@@ -62,33 +62,6 @@
   }
 }
 
-.row--skeleton {
-  height: 3.75rem;
-}
-
-.skeleton-block {
-  width: 100%;
-  height: 100%;
-  border-radius: var(--radius-control);
-  background: linear-gradient(
-    90deg,
-    var(--color-fill) 0%,
-    var(--color-fill-strong) 50%,
-    var(--color-fill) 100%
-  );
-  background-size: 200% 100%;
-  animation: skeleton-shimmer 1.4s linear infinite;
-}
-
-@keyframes skeleton-shimmer {
-  from {
-    background-position: 200% 0;
-  }
-  to {
-    background-position: -200% 0;
-  }
-}
-
 .metric {
   display: inline-flex;
   align-items: center;

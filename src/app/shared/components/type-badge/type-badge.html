@@ -6,6 +6,11 @@
     [attr.title]="name() | titlecase"
     [attr.aria-label]="name() | titlecase"
   ></span>
+} @else if (size() === 'label') {
+  <span class="type-label capitalize" [style.--type-color]="color()">
+    <span class="type-badge__dot" aria-hidden="true"></span>
+    {{ name() }}
+  </span>
 } @else {
   <span
     class="badge type-badge capitalize"

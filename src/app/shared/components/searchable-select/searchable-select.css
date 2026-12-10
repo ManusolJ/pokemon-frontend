@@ -12,7 +12,8 @@
 }
 
 .select__option.is-selected {
-  background: color-mix(in oklab, var(--color-accent) 12%, transparent);
+  background: var(--color-highlight-soft);
+  box-shadow: inset 2px 0 0 var(--color-highlight);
 }
 
 @media (prefers-reduced-motion: no-preference) {

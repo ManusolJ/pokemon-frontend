@@ -3,3 +3,165 @@
   width: 100%;
   height: 100%;
 }
+
+.builder {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow-y: auto;
+}
+
+.team-name {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.team-name__input {
+  field-sizing: content;
+  min-width: 10rem;
+  max-width: min(24rem, 70vw);
+  height: 2.5rem;
+  padding-inline: 0.5rem 2rem;
+  margin-left: -0.5rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: transparent;
+  font-size: var(--text-xl);
+  line-height: var(--text-xl--line-height);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--color-content);
+  text-overflow: ellipsis;
+  transition:
+    border-color 150ms ease-out,
+    background-color 150ms ease-out;
+}
+
+.team-name__input::placeholder {
+  color: var(--color-subtle);
+}
+
+.team-name__input:hover {
+  border-color: var(--color-line-strong);
+}
+
+.team-name__input:focus {
+  border-color: var(--color-line-control);
+  background-color: var(--color-field);
+}
+
+.team-name__icon {
+  position: absolute;
+  right: 0.75rem;
+  font-size: var(--text-xs);
+  color: var(--color-subtle);
+  pointer-events: none;
+}
+
+.unsaved {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  white-space: nowrap;
+  color: var(--color-subtle);
+}
+
+.unsaved::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background-color: var(--color-warning);
+}
+
+.builder__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  padding-block: 1.5rem;
+}
+
+.builder__editor {
+  container: editor / inline-size;
+}
+
+.builder__roster,
+.builder__side {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* On one column the roles card waits at the end, so the editor stays right under the roster. */
+@media (width < 64rem) {
+  .builder__roster {
+    display: contents;
+  }
+
+  .builder__roles {
+    order: 1;
+  }
+}
+
+@media (width >= 64rem) {
+  .builder__grid {
+    grid-template-columns: 17rem minmax(0, 1fr);
+  }
+
+  .builder__side {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+@media (width >= 80rem) {
+  .builder {
+    overflow: hidden;
+  }
+
+  .builder__grid {
+    flex: 1;
+    min-height: 0;
+    grid-template-columns: 17rem minmax(0, 1fr) 25rem;
+  }
+
+  .builder__roster,
+  .builder__editor {
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .builder__roles {
+    flex: 1;
+  }
+
+  .builder__side {
+    display: flex;
+    grid-column: auto;
+    align-items: stretch;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .builder__coverage {
+    flex: 1;
+  }
+}
+
+@media (width >= 100rem) {
+  .builder__grid {
+    grid-template-columns: 20rem minmax(0, 1fr) 29rem;
+  }
+}
+
+@media (width >= 112rem) {
+  .builder__grid {
+    grid-template-columns: 22rem minmax(0, 1fr) 32rem;
+  }
+}

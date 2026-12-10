@@ -15,6 +15,8 @@ import { TypeBadge } from '@shared/components/type-badge/type-badge';
 import { getTypeColor } from '@shared/utils/get-type-color.util';
 
 import { NameNormalizerPipe } from '@shared/pipes/name-normalizer.pipe';
+import { keepWhileLoading } from '@shared/utils/keep-while-loading.util';
+import { LoadingSpinner } from '@shared/components/loading-spinner/loading-spinner';
 
 import { SkeletonModule } from 'primeng/skeleton';
 import { PaginatorModule, PaginatorState } from 'primeng/paginator';
@@ -37,7 +39,7 @@ import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 const PAGE_SIZE = 27;
 
 @Component({
-  imports: [Modal, TypeBadge, NameNormalizerPipe, PaginatorModule, SkeletonModule],
+  imports: [Modal, TypeBadge, NameNormalizerPipe, PaginatorModule, SkeletonModule, LoadingSpinner],
   selector: 'app-pokemon-picker',
   styleUrl: './pokemon-picker.css',
   templateUrl: './pokemon-picker.html',
@@ -103,7 +105,7 @@ export class PokemonPicker {
   });
 
   protected readonly types = computed(() => this.typesResource.value());
-  protected readonly pokemon = computed(() => this.pokemonResource.value());
+  protected readonly pokemon = keepWhileLoading(this.pokemonResource);
   protected readonly loading = computed<boolean>(() => this.pokemonResource.isLoading());
 
   protected readonly hasFilters = computed(

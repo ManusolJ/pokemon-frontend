@@ -9,6 +9,8 @@ import { ItemService } from '@core/services/item.service';
 import { Modal } from '@shared/components/modal/modal';
 
 import { NameNormalizerPipe } from '@shared/pipes/name-normalizer.pipe';
+import { keepWhileLoading } from '@shared/utils/keep-while-loading.util';
+import { LoadingSpinner } from '@shared/components/loading-spinner/loading-spinner';
 
 import { SkeletonModule } from 'primeng/skeleton';
 import { PaginatorModule, PaginatorState } from 'primeng/paginator';
@@ -32,7 +34,14 @@ import {
 const PAGE_SIZE = 30;
 
 @Component({
-  imports: [Modal, NameNormalizerPipe, TitleCasePipe, PaginatorModule, SkeletonModule],
+  imports: [
+    Modal,
+    NameNormalizerPipe,
+    TitleCasePipe,
+    PaginatorModule,
+    SkeletonModule,
+    LoadingSpinner,
+  ],
   selector: 'app-item-picker',
   styleUrl: './item-picker.css',
   templateUrl: './item-picker.html',
@@ -80,7 +89,7 @@ export class ItemPicker {
     defaultValue: [],
   });
 
-  protected readonly items = computed(() => this.itemsResource.value());
+  protected readonly items = keepWhileLoading(this.itemsResource);
   protected readonly loading = computed(() => this.itemsResource.isLoading());
   protected readonly hasFilters = computed(() => this.query().trim().length > 0);
 

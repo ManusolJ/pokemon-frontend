@@ -39,16 +39,26 @@
       </button>
     }
 
-    @if (loading()) {
-      <div class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,200px),1fr))] gap-2.5">
-        @for (skeleton of skeletons(); track $index) {
-          <p-skeleton height="4.5rem"></p-skeleton>
-        }
-      </div>
+    @if (loading() && items().length === 0) {
+      @if (hasFilters()) {
+        <app-loading-spinner label="Searching items" />
+      } @else {
+        <div class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,200px),1fr))] gap-2.5">
+          @for (skeleton of skeletons(); track $index) {
+            <p-skeleton height="4.5rem"></p-skeleton>
+          }
+        </div>
+      }
     } @else if (items().length === 0) {
       <p class="text-center text-subtle py-10 text-sm">No items match those filters.</p>
     } @else {
-      <div class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,200px),1fr))] gap-2.5">
+      @if (loading()) {
+        <div class="loading-bar" aria-hidden="true"></div>
+      }
+      <div
+        class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,200px),1fr))] gap-2.5"
+        [class.is-refreshing]="loading()"
+      >
         @for (item of items(); track item.id) {
           <button
             type="button"

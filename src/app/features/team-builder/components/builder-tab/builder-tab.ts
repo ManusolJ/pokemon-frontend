@@ -17,10 +17,15 @@ import { TeamPokemonCreate } from '@shared/interfaces/pokemon/team/team-pokemon-
 
 import { AuthService } from '@core/services/auth.service';
 import { TypeService } from '@core/services/type.service';
+import { TypeEffectivenessService } from '@core/services/type-effectiveness.service';
 import { TeamBuilderSaveService } from '@core/services/team-builder-save.service';
 import { TeamBuilderStateService } from '@core/services/team-builder-state.service';
 
 import { TeamGrid } from '@features/team-builder/components/team-grid/team-grid';
+import { RoleSpread } from '@features/team-builder/components/role-spread/role-spread';
+import { TeamCoverage } from '@features/team-builder/components/team-coverage/team-coverage';
+import { MatchupLedger } from '@features/team-builder/components/matchup-ledger/matchup-ledger';
+import { BuilderToolbar } from '@features/team-builder/components/builder-toolbar/builder-toolbar';
 import { StatSpread } from '@features/team-builder/components/stat-spread/stat-spread';
 import { SelectedPokemon } from '@features/team-builder/components/selected-pokemon/selected-pokemon';
 
@@ -48,7 +53,11 @@ const EMPTY_MOVE_SLOTS: ReadonlyArray<MoveRead | null> = [null, null, null, null
 
 @Component({
   imports: [
+    RoleSpread,
+    BuilderToolbar,
     TeamGrid,
+    TeamCoverage,
+    MatchupLedger,
     SelectedPokemon,
     StatSpread,
     PokemonPicker,
@@ -67,6 +76,7 @@ export class BuilderTab {
   private readonly destroyRef = inject(DestroyRef);
   private readonly authService = inject(AuthService);
   private readonly typeService = inject(TypeService);
+  private readonly typeEffectivenessService = inject(TypeEffectivenessService);
   private readonly saver = inject(TeamBuilderSaveService);
   protected readonly state = inject(TeamBuilderStateService);
 
@@ -91,6 +101,18 @@ export class BuilderTab {
   });
 
   protected readonly types = computed(() => this.typesResource.value());
+
+  private readonly chartResource = rxResource({
+    stream: () => this.typeEffectivenessService.loadChart(),
+  });
+
+  protected readonly chart = computed(() =>
+    this.chartResource.hasValue() ? this.chartResource.value().chart : null,
+  );
+  protected readonly chartTypes = computed(() =>
+    this.chartResource.hasValue() ? this.chartResource.value().types : [],
+  );
+  protected readonly chartError = computed(() => !!this.chartResource.error());
 
   protected readonly optionsError = computed(() => !!this.typesResource.error());
 

@@ -1,71 +1,81 @@
-@if (loadError()) {
-  <div class="page py-8">
-    <p class="alert alert-danger" role="alert">
-      <i class="pi pi-times-circle" aria-hidden="true"></i>
-      Couldn't load the type effectiveness data. Refresh to try again.
-    </p>
-  </div>
-} @else if (!hasTeam()) {
-  <div class="page flex h-full flex-col items-center justify-center gap-3 py-8 text-center">
-    <span
-      class="inline-flex size-12 items-center justify-center rounded-xl bg-fill text-subtle"
-      aria-hidden="true"
-    >
-      <i class="pi pi-chart-pie text-2xl"></i>
-    </span>
-    <h2 class="section-title">No team to analyse yet</h2>
-    <p class="max-w-80 text-sm leading-6 text-muted">
-      Add at least one Pokémon in the builder to see offence, defence, roles and team stats.
-    </p>
-    <a routerLink="/team-builder/builder" class="btn btn-primary mt-1">Go to the builder</a>
-  </div>
-} @else {
-  <div
-    class="page grid grid-cols-1 gap-3 py-4 lg:h-full lg:grid-cols-2 lg:grid-rows-2 lg:overflow-hidden"
-  >
-    <section
-      class="card flex flex-col gap-3 px-4 py-3 lg:min-h-0 lg:overflow-hidden"
-      aria-labelledby="offense-heading"
-    >
-      <h2 id="offense-heading" class="eyebrow shrink-0">Offensive coverage</h2>
-      <div class="flex-1 lg:min-h-0 lg:overflow-y-auto">
-        <app-offensive-coverage [chart]="chart()" [members]="members()" [allTypes]="types()" />
-      </div>
-    </section>
+<div class="analysis">
+  <app-builder-toolbar>
+    <div toolbarTitle class="flex min-w-0 items-baseline gap-3">
+      <span class="analysis__title truncate">{{ teamName() }}</span>
+      <span class="shrink-0 text-xs text-subtle">{{ filledCount() }} of 6 Pokémon</span>
+    </div>
+  </app-builder-toolbar>
 
-    <section
-      class="card flex flex-col gap-3 px-4 py-3 lg:min-h-0 lg:overflow-hidden"
-      aria-labelledby="defense-heading"
-    >
-      <h2 id="defense-heading" class="eyebrow shrink-0">Defensive coverage</h2>
-      <div class="flex-1 lg:min-h-0 lg:overflow-y-auto">
-        <app-defensive-coverage
-          [chart]="chart()"
-          [members]="members()"
-          [allTypes]="types()"
-          [loading]="loading()"
-        />
+  <div class="analysis__body">
+    @if (loadError()) {
+      <div class="page py-8">
+        <p class="alert alert-danger" role="alert">
+          <i class="pi pi-times-circle" aria-hidden="true"></i>
+          Couldn't load the type effectiveness data. Refresh to try again.
+        </p>
       </div>
-    </section>
+    } @else if (!hasTeam()) {
+      <div class="page flex h-full flex-col items-center justify-center gap-3 py-8 text-center">
+        <span
+          class="inline-flex size-12 items-center justify-center rounded-(--radius-card) bg-fill text-subtle"
+          aria-hidden="true"
+        >
+          <i class="pi pi-chart-pie text-2xl"></i>
+        </span>
+        <h2 class="section-title">No team to analyse yet</h2>
+        <p class="max-w-80 text-sm leading-6 text-muted">
+          Add at least one Pokémon in the builder to see offence, defence, roles and team stats.
+        </p>
+        <a routerLink="/team-builder/builder" class="btn btn-primary mt-1">Go to the builder</a>
+      </div>
+    } @else {
+      <div class="page analysis__grid">
+        <section class="card analysis__defense" aria-labelledby="defense-heading">
+          <header class="card-head">
+            <h2 id="defense-heading" class="card-title">Defensive coverage</h2>
+            <span class="text-xs text-subtle">How each attacking type hits your team</span>
+          </header>
+          <app-defensive-coverage
+            [chart]="chart()"
+            [members]="members()"
+            [allTypes]="types()"
+            [loading]="loading()"
+          />
+        </section>
 
-    <section
-      class="card flex flex-col gap-3 px-4 py-3 lg:min-h-0 lg:overflow-hidden"
-      aria-labelledby="roles-heading"
-    >
-      <h2 id="roles-heading" class="eyebrow shrink-0">Role spread</h2>
-      <div class="flex-1 lg:min-h-0 lg:overflow-y-auto">
-        <app-role-spread [members]="members()" />
-      </div>
-    </section>
+        <div class="analysis__side">
+          <section class="card analysis__offense" aria-labelledby="offense-heading">
+            <header class="card-head">
+              <h2 id="offense-heading" class="card-title">Offensive coverage</h2>
+              <span class="text-xs text-subtle">Best multiplier from your damaging moves</span>
+            </header>
+            <app-offensive-coverage
+              [chart]="chart()"
+              [members]="members()"
+              [allTypes]="types()"
+              [loading]="loading()"
+            />
+          </section>
 
-    <section
-      class="card flex flex-col gap-3 px-4 py-3 lg:min-h-0 lg:overflow-hidden"
-      aria-labelledby="stats-heading"
-    >
-      <h2 id="stats-heading" class="eyebrow shrink-0">Team stats</h2>
-      <div class="flex-1 lg:min-h-0 lg:overflow-y-auto">
-        <app-team-stats [members]="members()" />
+          <div class="analysis__pair">
+            <section class="card" aria-labelledby="roles-heading">
+              <header class="card-head">
+                <h2 id="roles-heading" class="card-title">Roles</h2>
+                <span class="text-xs text-subtle">From stats and moves</span>
+              </header>
+              <app-role-spread [members]="members()" />
+            </section>
+
+            <section class="card" aria-labelledby="stats-heading">
+              <header class="card-head">
+                <h2 id="stats-heading" class="card-title">Team stats</h2>
+                <span class="text-xs text-subtle">Sum of base stats</span>
+              </header>
+              <app-team-stats [members]="members()" />
+            </section>
+          </div>
+        </div>
       </div>
-    </section>
+    }
   </div>
-}
+</div>

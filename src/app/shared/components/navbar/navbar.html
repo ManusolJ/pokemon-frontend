@@ -12,7 +12,7 @@
             [routerLink]="item.path"
             routerLinkActive="is-active"
             ariaCurrentWhenActive="page"
-            class="nav-link"
+            class="nav-link nav-link--bar"
             >{{ item.label }}</a
           >
         </li>
@@ -101,7 +101,7 @@
                 routerLinkActive="is-active"
                 ariaCurrentWhenActive="page"
                 (click)="closeMenu()"
-                class="nav-link w-full"
+                class="nav-link nav-link--stacked w-full"
                 >{{ item.label }}</a
               >
             </li>
@@ -114,7 +114,7 @@
               routerLink="/profile"
               routerLinkActive="is-active"
               (click)="closeMenu()"
-              class="nav-link w-full"
+              class="nav-link nav-link--stacked w-full"
             >
               Profile
             </a>
@@ -123,7 +123,7 @@
                 routerLink="/admin"
                 routerLinkActive="is-active"
                 (click)="closeMenu()"
-                class="nav-link w-full"
+                class="nav-link nav-link--stacked w-full"
               >
                 Administration
               </a>
@@ -131,7 +131,7 @@
             <button
               type="button"
               (click)="logout()"
-              class="nav-link w-full cursor-pointer text-left"
+              class="nav-link nav-link--stacked w-full cursor-pointer text-left"
             >
               Log out
             </button>

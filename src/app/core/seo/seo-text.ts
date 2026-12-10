@@ -25,7 +25,7 @@ const MAX_DESCRIPTION_LENGTH = 160;
 
 /** The full `<title>`: the page's own title followed by the site name, or the site default. */
 export function pageTitle(title: string | null): string {
-  return title ? `${title} · ${SITE_NAME}` : DEFAULT_TITLE;
+  return title ? `${title} – ${SITE_NAME}` : DEFAULT_TITLE;
 }
 
 /** Whitespace collapsed and cut at a word boundary to fit a search-result snippet. */

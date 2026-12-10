@@ -80,15 +80,14 @@
       </button>
     }
 
-    @if (loading()) {
-      <div class="flex flex-col gap-1.5">
-        @for (skeleton of skeletons(); track $index) {
-          <p-skeleton height="3.25rem"></p-skeleton>
-        }
-      </div>
+    @if (loading() && moves().length === 0) {
+      <app-loading-spinner label="Loading moves" />
     } @else if (moves().length === 0) {
       <p class="py-10 text-center text-sm text-subtle">No moves match those filters.</p>
     } @else {
+      @if (loading()) {
+        <div class="loading-bar" aria-hidden="true"></div>
+      }
       <div class="move-head" aria-hidden="true">
         <span>Move</span>
         <span>Type</span>
@@ -97,7 +96,7 @@
         <span class="text-right">Acc</span>
       </div>
 
-      <ul class="flex flex-col gap-0.5">
+      <ul class="flex flex-col gap-0.5" [class.is-refreshing]="loading()">
         @for (move of moves(); track move.id) {
           <li>
             <button
@@ -109,7 +108,9 @@
               (click)="onPick(move)"
             >
               <span class="move-row__name">
-                <span class="truncate font-semibold text-content">{{ move.name | nameNormalizer }}</span>
+                <span class="truncate font-semibold text-content">{{
+                  move.name | nameNormalizer
+                }}</span>
                 @if (!isCurrent(move) && disabledSet().has(move.id)) {
                   <span class="shrink-0 text-xs text-subtle">In set</span>
                 }

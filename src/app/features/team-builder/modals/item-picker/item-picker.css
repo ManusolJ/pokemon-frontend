@@ -3,13 +3,13 @@
 }
 
 .item-row:hover:not(.is-current) {
-  border-color: color-mix(in oklab, var(--color-accent) 50%, transparent);
-  background: color-mix(in oklab, var(--color-accent) 6%, var(--color-raised));
+  border-color: color-mix(in oklab, var(--color-highlight) 50%, transparent);
+  background: color-mix(in oklab, var(--color-highlight) 6%, var(--color-raised));
 }
 
 .item-row.is-current {
-  border-color: color-mix(in oklab, var(--color-accent) 55%, transparent);
-  background: color-mix(in oklab, var(--color-accent) 12%, var(--color-raised));
+  border-color: var(--color-highlight);
+  background: color-mix(in oklab, var(--color-highlight) 14%, var(--color-raised));
 }
 
 .item-row img {

@@ -9,6 +9,7 @@ import { TeamStats } from '@features/team-builder/components/team-stats/team-sta
 import { RoleSpread } from '@features/team-builder/components/role-spread/role-spread';
 import { OffensiveCoverage } from '@features/team-builder/components/offensive-coverage/offensive-coverage';
 import { DefensiveCoverage } from '@features/team-builder/components/defensive-coverage/defensive-coverage';
+import { BuilderToolbar } from '@features/team-builder/components/builder-toolbar/builder-toolbar';
 
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
@@ -22,7 +23,14 @@ import {
 } from '@angular/core';
 
 @Component({
-  imports: [OffensiveCoverage, DefensiveCoverage, RoleSpread, TeamStats, RouterLink],
+  imports: [
+    BuilderToolbar,
+    OffensiveCoverage,
+    DefensiveCoverage,
+    RoleSpread,
+    TeamStats,
+    RouterLink,
+  ],
   selector: 'app-analysis-tab',
   styleUrl: './analysis-tab.css',
   templateUrl: './analysis-tab.html',
@@ -45,6 +53,14 @@ export class AnalysisTab {
   protected readonly members = this.teamBuilderStateService.members;
 
   protected readonly hasTeam = computed(() => this.members().some((member) => member !== null));
+
+  protected readonly teamName = computed(
+    () => this.teamBuilderStateService.teamName().trim() || 'Untitled team',
+  );
+
+  protected readonly filledCount = computed(
+    () => this.members().filter((member) => member !== null).length,
+  );
 
   constructor() {
     this.typeEffectivenessService

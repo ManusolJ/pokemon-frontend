@@ -1,68 +1,59 @@
 @if (loading()) {
-  <div class="flex flex-col gap-1.5 h-full">
+  <div class="skeleton" aria-hidden="true">
     @for (_ of [1, 2, 3, 4, 5, 6, 7]; track $index) {
-      <div class="h-7 w-full animate-pulse rounded-lg bg-raised"></div>
+      <div class="skeleton__row"></div>
     }
   </div>
 } @else {
-  <div class="flex flex-col gap-3 h-full overflow-hidden">
-    <div class="flex items-baseline justify-between gap-3">
-      <div class="flex items-baseline gap-2 leading-none">
-        <span
-          class="tabular text-3xl font-bold tabular-nums"
-          [class.text-content]="weakTypeCount() === 0"
-          [class.text-fx-negative]="weakTypeCount() > 0"
-        >
-          {{ weakTypeCount() }}
-        </span>
-        <span class="text-xs text-subtle font-bold"> types threaten team </span>
-      </div>
-      @if (resistTypeCount() > 0) {
-        <div class="flex items-baseline gap-1 leading-none">
-          <span class="tabular text-base font-bold tabular-nums text-(--fx-green)">
-            {{ resistTypeCount() }}
-          </span>
-          <span class="text-xs text-subtle font-bold"> resisted </span>
-        </div>
-      }
-    </div>
-
-    <div class="flex flex-col gap-1 flex-1 min-h-0 overflow-auto pr-1">
-      @for (row of rows(); track row.type) {
-        <div
-          class="attacker-row grid grid-cols-[5.5rem_1fr_3rem] items-center gap-2.5 px-2 py-1.5 rounded-lg border border-solid"
-          [class.is-weak]="row.weak > 0"
-          [style.--tc]="getTypeColor(row.type)"
-        >
-          <span class="type-pill" [style.--tc]="getTypeColor(row.type)">
-            <span class="type-pill__dot"></span>
-            <span>{{ row.type }}</span>
-          </span>
-
-          <span class="grid grid-cols-6 gap-1">
-            @for (seg of row.segments; track $index) {
-              <span class="seg" [attr.data-tone]="seg"></span>
-            }
-          </span>
-
-          <span
-            class="flex items-baseline justify-end gap-1.5 tabular text-xs tabular-nums leading-none"
-          >
-            @if (row.weak > 0) {
-              <b class="tone--weak text-sm">{{ row.weak }}</b>
-            }
-            @if (row.resist > 0) {
-              <b class="tone--resist">{{ row.resist }}</b>
-            }
-            @if (row.immune > 0) {
-              <b class="tone--immune">{{ row.immune }}</b>
-            }
-            @if (row.weak === 0 && row.resist === 0 && row.immune === 0) {
-              <span class="text-subtle">—</span>
-            }
-          </span>
-        </div>
-      }
-    </div>
+  <div class="summary">
+    <span class="summary__item">
+      <span class="summary__big tabular" [class.is-bad]="weakTypeCount() > 0">
+        {{ weakTypeCount() }}
+      </span>
+      <span class="text-sm text-muted">types hit at least one Pokémon hard</span>
+    </span>
+    <span class="summary__item">
+      <span class="summary__small tabular" [class.is-good]="resistTypeCount() > 0">
+        {{ resistTypeCount() }}
+      </span>
+      <span class="text-sm text-muted">resisted by someone</span>
+    </span>
   </div>
+
+  <table class="rows">
+    <thead>
+      <tr>
+        <th scope="col">Attacking type</th>
+        <th scope="col">Team, grouped by effect</th>
+        <th scope="col" class="num">Weak</th>
+        <th scope="col" class="num">Res.</th>
+        <th scope="col" class="num">Imm.</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of rows(); track row.type) {
+        <tr [class.is-weak]="row.weak > 0">
+          <th scope="row"><app-type-badge [name]="row.type" size="label" /></th>
+          <td>
+            <span class="segments" aria-hidden="true">
+              @for (seg of row.segments; track $index) {
+                <span class="seg" [attr.data-tone]="seg"></span>
+              }
+            </span>
+          </td>
+          <td class="num tabular" [class.is-bad]="row.weak > 0">{{ row.weak || '—' }}</td>
+          <td class="num tabular" [class.is-good]="row.resist > 0">{{ row.resist || '—' }}</td>
+          <td class="num tabular" [class.is-muted]="row.immune > 0">{{ row.immune || '—' }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  <ul class="legend" aria-hidden="true">
+    <li><span class="seg" data-tone="weak"></span>Weak</li>
+    <li><span class="seg" data-tone="neutral"></span>Neutral</li>
+    <li><span class="seg" data-tone="resist"></span>Resists</li>
+    <li><span class="seg" data-tone="immune"></span>Immune</li>
+    <li><span class="seg" data-tone="empty"></span>Empty slot</li>
+  </ul>
 }

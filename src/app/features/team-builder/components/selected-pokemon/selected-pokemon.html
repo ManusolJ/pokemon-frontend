@@ -1,236 +1,199 @@
 @if (member(); as member) {
-  <div class="grid grid-cols-1 lg:grid-cols-2 flex-1 gap-4">
-    <div
-      class="identity relative flex flex-col gap-4 overflow-hidden rounded-xl p-4"
-      [style.--accent]="accent()"
-      [style.--accent-b]="secondaryAccent()"
-    >
-      <span class="identity__art relative h-fit w-fit" [class.identity__art--shiny]="member.shiny">
-        <img
-          [src]="getImgUrl(artworkFor(member))"
-          [alt]="member.name"
-          class="w-full h-full object-contain"
-        />
-        @if (member.shiny) {
-          <span
-            class="identity__sparkle absolute top-0 left-0 text-xl leading-none pointer-events-none"
-            aria-hidden="true"
-          >
-            &#x2726;
-          </span>
-        }
-      </span>
+  <div class="hero" [style.--type-1]="accent()">
+    <div class="hero__art">
+      <img [src]="getImgUrl(artworkFor(member))" [alt]="member.name" />
+      @if (member.shiny) {
+        <span class="hero__sparkle" aria-hidden="true">&#x2726;</span>
+      }
+    </div>
 
-      <div class="relative z-1 min-w-0">
-        <span class="block tabular text-xs text-subtle">
-          №{{ member.species.nationalDexNumber }} · Lv. {{ member.level }}
-        </span>
-        <h2 class="identity__name m-0 my-0.5 text-2xl font-bold tracking-tight text-content">
-          {{ displayNameFor(member) | nameNormalizer | titlecase }}
-        </h2>
-        @if (member.nickname) {
-          <span class="block text-xs text-muted">
-            {{ member.name | nameNormalizer | titlecase }}
-          </span>
+    <div class="hero__who">
+      <span class="tabular text-sm text-subtle">#{{ dexNumber() }} – Lv. {{ member.level }}</span>
+      <h3 class="hero__name">{{ displayNameFor(member) | nameNormalizer | titlecase }}</h3>
+      @if (member.nickname) {
+        <span class="text-xs text-muted">{{ member.name | nameNormalizer | titlecase }}</span>
+      }
+      <div class="mt-2 flex flex-wrap gap-1">
+        <app-type-badge [name]="member.primaryType.name" size="sm" />
+        @if (member.secondaryType) {
+          <app-type-badge [name]="member.secondaryType.name" size="sm" />
         }
-        <div class="flex gap-1.5 mt-2">
-          <app-type-badge [name]="member.primaryType.name" size="sm" />
-          @if (member.secondaryType) {
-            <app-type-badge [name]="member.secondaryType.name" size="sm" />
-          }
-        </div>
       </div>
     </div>
 
-    <div class="flex flex-col gap-4">
-      <div class="w-full flex flex-wrap gap-3 sm:gap-4">
-        <label class="flex flex-col gap-1.5 flex-1 min-w-40">
-          <span class="basics__label">Nickname</span>
+    <button
+      type="button"
+      role="switch"
+      class="shiny"
+      [attr.aria-checked]="member.shiny"
+      (click)="toggleShiny()"
+    >
+      <span class="text-sm text-muted">Shiny</span>
+      <span class="shiny__track" [class.is-on]="member.shiny">
+        <span class="shiny__thumb"></span>
+      </span>
+    </button>
+  </div>
+
+  <div class="editor">
+    <div class="fields">
+      <div class="field">
+        <span class="field-label" id="picker-label-ability">Ability</span>
+        <button
+          type="button"
+          class="picker-button"
+          [attr.aria-labelledby]="'picker-label-ability'"
+          (click)="openAbilityPicker.emit()"
+        >
+          @if (member.ability) {
+            <span class="picker-button__value">{{ member.ability.name | nameNormalizer }}</span>
+          } @else {
+            <span class="picker-button__placeholder">Pick an ability</span>
+          }
+          <i class="pi pi-chevron-down picker-button__icon" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div class="field">
+        <span class="field-label" id="picker-label-nature">Nature</span>
+        <button
+          type="button"
+          class="picker-button"
+          [attr.aria-labelledby]="'picker-label-nature'"
+          (click)="openNaturePicker.emit()"
+        >
+          @if (member.nature) {
+            <span class="picker-button__value">
+              {{ member.nature.name | nameNormalizer }}
+              @if (natureCaption(); as caption) {
+                <span class="text-xs text-muted">{{ caption }}</span>
+              }
+            </span>
+          } @else {
+            <span class="picker-button__placeholder">Pick a nature</span>
+          }
+          <i class="pi pi-chevron-down picker-button__icon" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div class="field">
+        <span class="field-label" id="picker-label-held-item">Held item</span>
+        <button
+          type="button"
+          class="picker-button"
+          [attr.aria-labelledby]="'picker-label-held-item'"
+          (click)="openItemPicker.emit()"
+          [disabled]="isMega()"
+        >
+          @if (member.item) {
+            <img
+              [src]="getImgUrl(member.item.spriteUrl)"
+              [alt]="member.item.name"
+              class="picker-button__sprite"
+            />
+            <span class="picker-button__value">{{ member.item.name | nameNormalizer }}</span>
+          } @else {
+            <span class="picker-button__placeholder">{{ heldItemPlaceholder() }}</span>
+          }
+          @if (!isMega()) {
+            <i class="pi pi-chevron-down picker-button__icon" aria-hidden="true"></i>
+          }
+        </button>
+      </div>
+
+      <app-searchable-select
+        label="Tera type"
+        placeholder="Pick a type"
+        searchPlaceholder="Search types…"
+        [options]="teraOptions()"
+        [value]="teraValue()"
+        [capitalize]="true"
+        (valueChange)="onTera($event)"
+      />
+
+      <label class="field">
+        <span class="field-label">Nickname</span>
+        <span class="relative block">
           <input
             #nickInput
             type="text"
+            class="input pr-14"
             [value]="member.nickname"
             [placeholder]="member.species.name | nameNormalizer"
             (input)="onNickname(nickInput.value)"
             [attr.maxlength]="maxNicknameLength"
-            class="w-full px-3 py-2 bg-raised border border-solid border-line rounded-lg text-content text-sm font-semibold outline-0 transition-colors focus:border-accent/60"
           />
-        </label>
-        <label class="flex flex-col gap-1.5 shrink-0 w-24">
-          <span class="basics__label">Level</span>
-          <input
-            #levelInput
-            type="number"
-            [value]="member.level"
-            [min]="levelMin"
-            [max]="levelMax"
-            (input)="onLevel(levelInput.value)"
-            class="w-full px-3 py-2 bg-raised border border-solid border-line rounded-lg text-content text-sm tabular font-semibold text-center outline-0 transition-colors focus:border-accent/60"
-          />
-        </label>
-
-        <button
-          type="button"
-          (click)="toggleShiny()"
-          [class.is-on]="member.shiny"
-          role="switch"
-          [attr.aria-checked]="member.shiny"
-          class="basics__shiny flex flex-col gap-1.5 p-0 bg-transparent border-0 cursor-pointer shrink-0"
-        >
-          <span class="basics__label self-start">Shiny</span>
-          <span
-            class="basics__shiny-row flex items-center justify-between gap-2 px-3 py-2 bg-raised border border-solid border-line rounded-lg transition-colors"
-          >
-            <span
-              class="basics__shiny-sparkle text-lg leading-none text-subtle transition-colors"
-              aria-hidden="true"
-            >
-              &#x2726;
-            </span>
-            <span class="basics__shiny-track relative w-8 h-4 rounded-full transition-colors">
-              <i
-                class="basics__shiny-thumb absolute top-0.5 left-0.5 size-3 rounded-full bg-white shadow-sm transition-transform"
-              ></i>
-            </span>
+          <span class="nick-count tabular" aria-hidden="true">
+            {{ member.nickname.length }}/{{ maxNicknameLength }}
           </span>
-        </button>
-      </div>
+        </span>
+      </label>
 
-      <div class="flex flex-col gap-3">
-        <div class="flex flex-col gap-1.5">
-          <span class="basics__label" id="picker-label-ability">Ability</span>
-          <button
-            type="button"
-            [attr.aria-labelledby]="'picker-label-ability'"
-            (click)="openAbilityPicker.emit()"
-            [class.is-filled]="!!member.ability"
-            class="picker-row flex items-center gap-2 w-full px-3 py-2.5 bg-raised border border-solid border-line rounded-lg text-left text-content cursor-pointer transition-colors"
-          >
-            @if (member.ability) {
-              <span class="flex-1 text-sm font-semibold truncate">
-                {{ member.ability.name | nameNormalizer }}
-              </span>
-            } @else {
-              <span class="flex-1 text-sm text-subtle">Pick an ability</span>
-            }
-            <span class="text-sm text-subtle ml-0.5" aria-hidden="true">&#x203A;</span>
-          </button>
-        </div>
-
-        <div class="flex flex-col gap-1.5">
-          <span class="basics__label" id="picker-label-nature">Nature</span>
-          <button
-            type="button"
-            [attr.aria-labelledby]="'picker-label-nature'"
-            (click)="openNaturePicker.emit()"
-            [class.is-filled]="!!member.nature"
-            class="picker-row flex items-center gap-2 w-full px-3 py-2.5 bg-raised border border-solid border-line rounded-lg text-left text-content cursor-pointer transition-colors"
-          >
-            @if (member.nature) {
-              <span class="flex-1 min-w-0 flex items-center gap-2">
-                <span class="text-sm font-semibold truncate">
-                  {{ member.nature.name | nameNormalizer }}
-                </span>
-                @if (natureCaption(); as caption) {
-                  <span class="text-xs text-muted truncate">{{ caption }}</span>
-                }
-              </span>
-            } @else {
-              <span class="flex-1 text-sm text-subtle">Pick a nature</span>
-            }
-            <span class="text-sm text-subtle ml-0.5" aria-hidden="true">&#x203A;</span>
-          </button>
-        </div>
-
-        <div class="flex flex-col gap-1.5">
-          <span class="basics__label" id="picker-label-held-item">Held item</span>
-          <button
-            type="button"
-            [attr.aria-labelledby]="'picker-label-held-item'"
-            (click)="openItemPicker.emit()"
-            [disabled]="isMega()"
-            [class.is-filled]="!!member.item"
-            class="picker-row flex items-center gap-2 w-full px-3 py-2.5 bg-raised border border-solid border-line rounded-lg text-left text-content cursor-pointer transition-colors disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            @if (member.item) {
-              <span class="size-5 shrink-0 flex items-center justify-center">
-                <img
-                  [src]="getImgUrl(member.item.spriteUrl)"
-                  [alt]="member.item.name"
-                  class="w-full h-full object-contain"
-                />
-              </span>
-              <span class="flex-1 text-sm font-semibold truncate">
-                {{ member.item.name | nameNormalizer }}
-              </span>
-            } @else {
-              <span class="flex-1 text-sm text-subtle">{{ heldItemPlaceholder() }}</span>
-            }
-            <span class="text-sm text-subtle ml-0.5" aria-hidden="true">&#x203A;</span>
-          </button>
-        </div>
-
-        <app-searchable-select
-          label="Tera type"
-          placeholder="Pick a type"
-          searchPlaceholder="Search types…"
-          [options]="teraOptions()"
-          [value]="teraValue()"
-          [capitalize]="true"
-          (valueChange)="onTera($event)"
+      <label class="field">
+        <span class="field-label">Level</span>
+        <input
+          #levelInput
+          type="number"
+          class="input tabular"
+          [value]="member.level"
+          [min]="levelMin"
+          [max]="levelMax"
+          (input)="onLevel(levelInput.value)"
         />
+      </label>
+    </div>
+
+    <section class="moves" aria-labelledby="moves-heading">
+      <div class="section-head">
+        <h3 id="moves-heading" class="card-title">Moves</h3>
+        <span class="text-xs text-subtle">{{ moveCount() }} of 4</span>
       </div>
 
-      <div class="mt-auto pb-2 flex flex-col gap-4">
-        <span class="basics__label">Moves</span>
-        @for (move of member.moves; track $index; let i = $index) {
-          <button
-            type="button"
-            (click)="openMovePicker.emit(i)"
-            [style.--accent]="moveAccent(move)"
-            [class.is-filled]="!!move"
-            class="move-row flex items-center gap-3 w-full px-3 py-2.5 bg-raised border border-solid border-line border-l-[3px] rounded-lg text-left text-content cursor-pointer"
-          >
-            @if (move) {
-              <span class="move-row__name flex-1 text-sm font-semibold truncate text-left">
-                {{ move.name | nameNormalizer | titlecase }}
-              </span>
-              <span class="inline-flex items-center gap-1 tabular text-xs text-muted">
-                <span>{{ movePowerText(move) }}</span>
-                <span class="text-subtle">·</span>
-                <span>{{ moveAccuracyText(move) }}</span>
-              </span>
-              <span
-                class="shrink-0 tabular text-xs font-bold px-1.5 py-0.5 rounded-md"
-                [class]="categoryClass(move)"
-              >
-                {{ categoryAbbr(move) }}
-              </span>
-              @if (move.type) {
-                <app-type-badge [name]="move.type.name" size="sm" />
-              }
-            } @else {
-              <span class="flex-1 text-sm text-subtle text-left">+ Add a move</span>
-            }
-            <span class="text-sm text-subtle ml-0.5" aria-hidden="true">&#x203A;</span>
-          </button>
-        }
+      <div class="move-grid move-head" aria-hidden="true">
+        <span>Move</span>
+        <span>Type</span>
+        <span class="move-cell--wide">Category</span>
+        <span class="text-right">Power</span>
+        <span class="move-cell--wide text-right">Acc.</span>
+        <span></span>
       </div>
-    </div>
+
+      @for (move of member.moves; track $index; let i = $index) {
+        <button type="button" class="move-grid move-row" (click)="openMovePicker.emit(i)">
+          @if (move) {
+            <span class="truncate text-sm text-content">
+              {{ move.name | nameNormalizer | titlecase }}
+            </span>
+            <span>
+              @if (move.type) {
+                <app-type-badge [name]="move.type.name" size="label" />
+              }
+            </span>
+            <span class="move-cell--wide text-sm text-muted">{{ categoryLabel(move) }}</span>
+            <span class="tabular text-right text-sm">{{ movePowerText(move) }}</span>
+            <span class="move-cell--wide tabular text-right text-sm">
+              {{ moveAccuracyText(move) }}
+            </span>
+          } @else {
+            <span class="move-row__empty">
+              <i class="pi pi-plus text-xs" aria-hidden="true"></i> Add a move
+            </span>
+          }
+          <i class="pi pi-chevron-right text-xs text-subtle" aria-hidden="true"></i>
+        </button>
+      }
+    </section>
+
+    <ng-content />
   </div>
 } @else {
-  <div
-    class="flex flex-1 flex-col items-center justify-center gap-3 text-center px-6 py-12 text-muted"
-  >
-    <span
-      class="inline-flex items-center justify-center size-12 rounded-xl bg-fill text-subtle"
-      aria-hidden="true"
-    >
+  <div class="empty-state">
+    <span class="empty-state__well" aria-hidden="true">
       <i class="pi pi-arrow-right"></i>
     </span>
-    <h2 class="text-base font-bold text-content">No slot selected</h2>
-    <p class="text-sm max-w-72 leading-6">
-      Click a filled slot in the team grid to edit it, or add a Pokémon to an empty slot.
+    <h3 class="text-base font-semibold text-content">No slot selected</h3>
+    <p class="max-w-72 text-sm text-muted">
+      Pick a Pokémon in the team list to edit it, or add one to an empty slot.
     </p>
   </div>
 }

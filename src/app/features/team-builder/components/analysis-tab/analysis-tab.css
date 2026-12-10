@@ -3,3 +3,74 @@
   height: 100%;
   display: block;
 }
+
+.analysis {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow-y: auto;
+}
+
+.analysis__title {
+  font-size: var(--text-xl);
+  line-height: var(--text-xl--line-height);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--color-content);
+}
+
+.analysis__body {
+  flex: 1 0 auto;
+}
+
+.analysis__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  padding-block: 1.5rem;
+}
+
+.analysis__side,
+.analysis__pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  align-content: start;
+}
+
+.analysis__offense {
+  container: offense / inline-size;
+}
+
+@media (width >= 40rem) and (width < 64rem), (width >= 80rem) {
+  .analysis__pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width >= 64rem) {
+  .analysis__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* The last row grows so both columns end on the same line. */
+  .analysis__side {
+    grid-template-rows: auto 1fr;
+  }
+
+  .analysis__pair {
+    align-content: stretch;
+  }
+}
+
+@media (width >= 80rem) {
+  .analysis__grid {
+    grid-template-columns: 35rem minmax(0, 1fr);
+  }
+}
+
+@media (width >= 100rem) {
+  .analysis__grid {
+    grid-template-columns: minmax(35rem, 2fr) 3fr;
+  }
+}
