@@ -23,7 +23,6 @@
       color 150ms ease-out;
   }
 
-  /* Disabled controls keep their shape and swap to the disabled colours (no opacity fade). */
   .btn:disabled,
   .btn[aria-disabled='true'] {
     color: var(--color-disabled);
@@ -134,7 +133,6 @@
     background-color: var(--color-danger-soft);
   }
 
-  /* Links stay neutral and underlined: red is reserved for the primary action and selection. */
   .link {
     color: var(--color-content);
     font-weight: 500;
@@ -230,6 +228,14 @@
   .input-sm {
     height: 2rem;
     font-size: var(--text-control);
+  }
+
+  /* iOS Safari zooms the page when an input under 16px gets focus. */
+  @media (pointer: coarse) {
+    .input,
+    .input-sm {
+      font-size: var(--text-base);
+    }
   }
 
   .input-icon {
@@ -375,7 +381,6 @@
 
   /* ---------------------------------------------- Segmented control / chips */
 
-  /* Joined button group: one border, 1px dividers, the active item filled with raised. */
   .segmented {
     display: inline-flex;
     max-width: 100%;
@@ -500,7 +505,6 @@
 
   /* ---------------------------------------------------------- Typography */
 
-  /* Sentence case everywhere; no tracked capitals. */
   .eyebrow {
     font-size: var(--text-xs);
     line-height: var(--text-xs--line-height);
@@ -562,7 +566,6 @@
     overflow: hidden;
   }
 
-  /* Numbers: Plex Mono with tabular figures so columns line up. */
   .tabular {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;

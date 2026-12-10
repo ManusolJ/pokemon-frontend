@@ -17,7 +17,6 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
 
-// PrimeNG ramps derived from the app tokens in styles.css (primary = --color-primary).
 const PokemonAura = definePreset(Aura, {
   semantic: {
     primary: {
