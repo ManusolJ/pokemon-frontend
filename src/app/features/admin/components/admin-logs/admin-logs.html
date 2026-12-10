@@ -145,8 +145,8 @@
             @for (log of auditLogs(); track log.id) {
               <li class="row row--audit">
                 <span class="tabular text-xs text-subtle">#{{ log.id }}</span>
-                <span class="badge badge-info justify-self-start">{{
-                  log.action | nameNormalizer
+                <span class="badge badge-info action justify-self-start">{{
+                  actionLabel(log.action)
                 }}</span>
                 <div class="flex min-w-0 flex-col">
                   <span class="truncate text-sm font-semibold text-content">

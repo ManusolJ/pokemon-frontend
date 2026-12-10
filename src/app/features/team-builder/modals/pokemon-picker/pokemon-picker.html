@@ -61,7 +61,7 @@
             type="button"
             (click)="onPick(pokemon)"
             [style.--accent]="getTypeColor(pokemon.primaryType.name)"
-            class="pick-card relative flex flex-col items-center justify-start gap-2 h-48 px-3 pt-3 pb-3.5 rounded-xl cursor-pointer text-center overflow-hidden"
+            class="pick-card relative flex flex-col items-center justify-start gap-2 min-h-48 px-3 pt-3 pb-3.5 rounded-xl cursor-pointer text-center overflow-hidden"
           >
             <span class="w-20 h-20 shrink-0 flex items-center justify-center">
               @if (pokemon.spriteDefault) {

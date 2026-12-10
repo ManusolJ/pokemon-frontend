@@ -40,8 +40,15 @@
 }
 
 .row--audit {
-  grid-template-columns: 3rem 9rem minmax(11rem, 1.2fr) minmax(0, 1fr) 9rem;
-  min-width: 50rem;
+  grid-template-columns: 3rem 15rem minmax(11rem, 1.2fr) minmax(0, 1fr) 9rem;
+  min-width: 56rem;
+}
+
+.action {
+  max-width: 100%;
+  height: auto;
+  min-height: 1.25rem;
+  white-space: normal;
 }
 
 @media (min-width: 64rem) {

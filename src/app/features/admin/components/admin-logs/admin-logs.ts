@@ -2,6 +2,7 @@ import { AdminService } from '@core/services/admin.service';
 
 import { FilterOption } from '@shared/interfaces/ui/filter/filter-field.interface';
 import { SeedLogRead } from '@shared/interfaces/pokemon/admin/seed-log-read.interface';
+import { AuditAction } from '@shared/interfaces/pokemon/admin/audit-action.interface';
 import { AuditLogRead } from '@shared/interfaces/pokemon/admin/audit-log-read.interface';
 import { SeedLogFilter } from '@shared/interfaces/pokemon/admin/seed-log-filter.interface';
 import { AuditLogFilter } from '@shared/interfaces/pokemon/admin/audit-log-filter.interface';
@@ -15,7 +16,6 @@ import { FormsModule } from '@angular/forms';
 import { rxResource } from '@angular/core/rxjs-interop';
 
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { NameNormalizerPipe } from '@shared/pipes/name-normalizer.pipe';
 
 import {
   UI_LOCALE,
@@ -70,7 +70,7 @@ const TIME_FORMAT_OPTIONS: Intl.DateTimeFormatOptions = {
 };
 
 @Component({
-  imports: [FormsModule, PaginatorModule, NameNormalizerPipe],
+  imports: [FormsModule, PaginatorModule],
   selector: 'app-admin-logs',
   styleUrl: './admin-logs.css',
   templateUrl: './admin-logs.html',
@@ -273,5 +273,10 @@ export class AdminLogs {
 
   protected statusClass(status: string): string {
     return SEED_STATUS_BADGE[status.toLowerCase()] ?? 'badge';
+  }
+
+  protected actionLabel(action: AuditAction): string {
+    const words = action.toLowerCase().replace(/_/g, ' ');
+    return words.charAt(0).toUpperCase() + words.slice(1);
   }
 }
