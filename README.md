@@ -54,7 +54,7 @@ community sharing and an administration panel.
   <tr>
     <td width="50%" align="center">
       <img src="docs/screenshots/pokedex.png" alt="Pokedex" width="100%"><br>
-      <sub><b>Pokedex</b></sub>
+      <sub><b>Pokédex</b></sub>
     </td>
     <td width="50%" align="center">
       <img src="docs/screenshots/types.png" alt="Type-effectiveness matrix" width="100%"><br>
@@ -70,14 +70,14 @@ community sharing and an administration panel.
       <br>
       <img src="docs/screenshots/builder-m.png" alt="Team builder on mobile" width="240">
       <br>
-      <sub><b>Team builder — mobile</b></sub>
+      <sub><b>Team builder – mobile</b></sub>
     </td>
     <td align="center">
       <img width="440" height="1" alt="">
       <br>
       <img src="docs/screenshots/pokedex-m.png" alt="Pokedex on mobile" width="240">
       <br>
-      <sub><b>Pokedex — mobile</b></sub>
+      <sub><b>Pokédex – mobile</b></sub>
     </td>
   </tr>
 </table>
