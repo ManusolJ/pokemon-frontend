@@ -19,6 +19,7 @@ export interface DraftSnapshot {
 export class TeamBuilderStateService {
   private readonly _teamName = signal('');
   private readonly _isPrivate = signal(true);
+  private readonly _strategy = signal('');
   private readonly _activeIndex = signal<number | null>(null);
   private readonly _members = signal<ReadonlyArray<TeamMember | null>>(emptySlots());
   private readonly _sourceTeamId = signal<number | null>(null);
@@ -32,6 +33,7 @@ export class TeamBuilderStateService {
 
   readonly teamName = this._teamName.asReadonly();
   readonly isPrivate = this._isPrivate.asReadonly();
+  readonly strategy = this._strategy.asReadonly();
   readonly members = this._members.asReadonly();
   readonly activeIndex = this._activeIndex.asReadonly();
 
@@ -43,23 +45,27 @@ export class TeamBuilderStateService {
     return i === null ? null : (this._members()[i] ?? null);
   });
 
-  readonly isDirty = computed(
-    () => this._members().some((m) => m !== null) || this._teamName() !== '' || !this._isPrivate(),
+  private readonly hasContent = computed(
+    () =>
+      this._members().some((m) => m !== null) ||
+      this._teamName() !== '' ||
+      this._strategy().trim() !== '',
   );
+
+  readonly isDirty = computed(() => this.hasContent() || !this._isPrivate());
 
   /**
    * The draft holds work that exists nowhere else: edits since it was loaded or last saved, or
    * a new team never saved. Replacing such a draft loses that work, so callers ask first.
    */
-  readonly hasUnsavedChanges = computed(
-    () => this._unsaved() && (this._members().some((m) => m !== null) || this._teamName() !== ''),
-  );
+  readonly hasUnsavedChanges = computed(() => this._unsaved() && this.hasContent());
 
   constructor() {
     const saved = loadState();
     if (saved) {
       this._teamName.set(saved.teamName);
       this._isPrivate.set(saved.isPrivate);
+      this._strategy.set(saved.strategy ?? '');
       this._members.set(saved.members);
       this._activeIndex.set(saved.activeIndex);
       this._sourceTeamId.set(saved.sourceTeamId ?? null);
@@ -71,6 +77,11 @@ export class TeamBuilderStateService {
 
   setTeamName(name: string): void {
     this._teamName.set(name);
+    this.touch();
+  }
+
+  setStrategy(strategy: string): void {
+    this._strategy.set(strategy);
     this.touch();
   }
 
@@ -173,6 +184,7 @@ export class TeamBuilderStateService {
   reset(): void {
     this._teamName.set('');
     this._isPrivate.set(true);
+    this._strategy.set('');
     this._activeIndex.set(null);
     this._members.set(emptySlots());
     this._sourceTeamId.set(null);
@@ -185,6 +197,7 @@ export class TeamBuilderStateService {
   loadFromTeam(draft: TeamDraft): void {
     this._teamName.set(draft.name);
     this._isPrivate.set(draft.isPrivate);
+    this._strategy.set(draft.strategy);
     this._members.set(draft.members);
     this._activeIndex.set(firstFilledIndex(draft.members));
     this._sourceTeamId.set(draft.sourceId);
@@ -205,6 +218,7 @@ export class TeamBuilderStateService {
     const state: PersistedState = {
       teamName: this._teamName(),
       isPrivate: this._isPrivate(),
+      strategy: this._strategy(),
       members: this._members(),
       activeIndex: this._activeIndex(),
       sourceTeamId: this._sourceTeamId(),

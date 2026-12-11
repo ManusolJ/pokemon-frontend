@@ -16,6 +16,7 @@ describe('TeamBuilderStateService', () => {
   const draftOf = (sourceId: number | null, sourceVersion: number | null): TeamDraft => ({
     name: 'Kanto',
     isPrivate: false,
+    strategy: '',
     members: [null, null, null, null, null, null],
     sourceId,
     sourceVersion,
@@ -143,12 +144,39 @@ describe('TeamBuilderStateService', () => {
       expect(state.hasUnsavedChanges()).toBe(true);
     });
 
+    it('counts a strategy written on an empty draft as unsaved work', () => {
+      const state = service();
+      state.setStrategy('## Game plan');
+
+      expect(state.hasUnsavedChanges()).toBe(true);
+      expect(state.isDirty()).toBe(true);
+    });
+
     it('survives a reload', () => {
       service().setTeamName('Draft');
       TestBed.resetTestingModule();
       TestBed.configureTestingModule({ providers: [TeamBuilderStateService] });
 
       expect(service().hasUnsavedChanges()).toBe(true);
+    });
+  });
+
+  describe('strategy', () => {
+    it('comes from the loaded team and is cleared by a reset', () => {
+      const state = service();
+      state.loadFromTeam({ ...draftOf(7, 2), strategy: 'Lead Incineroar.' });
+      expect(state.strategy()).toBe('Lead Incineroar.');
+
+      state.reset();
+      expect(state.strategy()).toBe('');
+    });
+
+    it('survives a reload', () => {
+      service().setStrategy('Lead Incineroar.');
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({ providers: [TeamBuilderStateService] });
+
+      expect(service().strategy()).toBe('Lead Incineroar.');
     });
   });
 });

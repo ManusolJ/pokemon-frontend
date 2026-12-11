@@ -1,0 +1,179 @@
+<div class="strategy">
+  <app-builder-toolbar>
+    <div toolbarTitle class="flex min-w-0 items-center gap-3">
+      <span class="strategy__title truncate">{{ teamName() }}</span>
+      @if (isAuthenticated() && state.hasUnsavedChanges()) {
+        <span class="unsaved">Unsaved changes</span>
+      }
+    </div>
+
+    @if (isAuthenticated() && saveBlocker(); as blocker) {
+      <p
+        id="strategy-save-blocker"
+        class="flex items-center gap-1.5 text-xs text-muted"
+        aria-live="polite"
+      >
+        <i class="pi pi-info-circle text-xs" aria-hidden="true"></i>{{ blocker }}
+      </p>
+    }
+
+    @if (isAuthenticated()) {
+      <button
+        type="button"
+        class="btn btn-primary"
+        (click)="save()"
+        [disabled]="!canSave()"
+        [attr.aria-busy]="saving()"
+        [attr.aria-describedby]="saveBlocker() ? 'strategy-save-blocker' : null"
+      >
+        @if (saving()) {
+          <i class="pi pi-spin pi-spinner" aria-hidden="true"></i> Saving…
+        } @else {
+          <i class="pi pi-save text-xs" aria-hidden="true"></i>
+          {{ state.sourceTeamId() === null ? 'Save team' : 'Save changes' }}
+        }
+      </button>
+    } @else {
+      <a
+        routerLink="/auth/login"
+        [queryParams]="{ redirectTo: '/team-builder/strategy' }"
+        class="btn btn-primary"
+      >
+        <i class="pi pi-sign-in text-xs" aria-hidden="true"></i> Log in to save
+      </a>
+    }
+  </app-builder-toolbar>
+
+  <div aria-live="polite" class="page flex flex-col gap-2 pt-4 empty:hidden">
+    @if (savedTeamId(); as teamId) {
+      <p class="alert alert-success">
+        <i class="pi pi-check-circle" aria-hidden="true"></i>
+        <span>
+          Team saved.
+          <a [routerLink]="[teamsMyPath, teamId]" class="link">View team</a>
+        </span>
+      </p>
+    }
+
+    @if (saveError(); as message) {
+      <p class="alert alert-danger" role="alert">
+        <i class="pi pi-times-circle" aria-hidden="true"></i>{{ message }}
+      </p>
+      @if (saveConflict()) {
+        <button
+          type="button"
+          class="btn btn-secondary self-start"
+          [disabled]="saving()"
+          (click)="saveAsNewTeam()"
+        >
+          Save this draft as a new team
+        </button>
+      }
+    }
+  </div>
+
+  <div class="page strategy__body">
+    <section class="card strategy__card" aria-labelledby="strategy-heading">
+      <header class="card-head">
+        <h2 id="strategy-heading" class="card-title">Strategy</h2>
+        <div class="segmented" role="group" aria-label="Editor view">
+          <button
+            type="button"
+            class="segmented-item"
+            [attr.aria-pressed]="mode() === 'write'"
+            (click)="setMode('write')"
+          >
+            <i class="pi pi-pencil text-xs" aria-hidden="true"></i> Write
+          </button>
+          <button
+            type="button"
+            class="segmented-item"
+            [attr.aria-pressed]="mode() === 'preview'"
+            (click)="setMode('preview')"
+          >
+            <i class="pi pi-eye text-xs" aria-hidden="true"></i> Preview
+          </button>
+        </div>
+      </header>
+
+      @if (mode() === 'write') {
+        <div
+          class="strategy__tools"
+          role="toolbar"
+          aria-label="Formatting"
+          aria-controls="strategy-editor"
+        >
+          <button type="button" class="icon-btn" title="Bold (Ctrl+B)" (click)="format('bold')">
+            <span class="strategy__glyph font-bold" aria-hidden="true">B</span>
+            <span class="sr-only">Bold</span>
+          </button>
+          <button type="button" class="icon-btn" title="Italic (Ctrl+I)" (click)="format('italic')">
+            <span class="strategy__glyph italic" aria-hidden="true">I</span>
+            <span class="sr-only">Italic</span>
+          </button>
+          <button type="button" class="icon-btn" title="Heading" (click)="format('heading')">
+            <span class="strategy__glyph font-bold" aria-hidden="true">H</span>
+            <span class="sr-only">Heading</span>
+          </button>
+          <span class="strategy__sep" aria-hidden="true"></span>
+          <button type="button" class="icon-btn" title="Bulleted list" (click)="format('list')">
+            <i class="pi pi-list" aria-hidden="true"></i>
+            <span class="sr-only">Bulleted list</span>
+          </button>
+          <button type="button" class="icon-btn" title="Quote" (click)="format('quote')">
+            <i class="pi pi-comment" aria-hidden="true"></i>
+            <span class="sr-only">Quote</span>
+          </button>
+          <button type="button" class="icon-btn" title="Link (Ctrl+K)" (click)="format('link')">
+            <i class="pi pi-link" aria-hidden="true"></i>
+            <span class="sr-only">Link</span>
+          </button>
+
+          @if (isEmpty()) {
+            <button type="button" class="btn btn-ghost btn-sm ml-auto" (click)="useTemplate()">
+              <i class="pi pi-file-edit text-xs" aria-hidden="true"></i> Use template
+            </button>
+          }
+        </div>
+
+        <label for="strategy-editor" class="sr-only">Team strategy, in Markdown</label>
+        <textarea
+          #editor
+          id="strategy-editor"
+          class="strategy__editor"
+          spellcheck="true"
+          placeholder="How does this team win? Write about your leads, the threats you watch for, why each set is built the way it is, and link replays."
+          [value]="state.strategy()"
+          (input)="state.setStrategy(editor.value)"
+          (keydown)="onKeydown($event)"
+          [attr.aria-invalid]="overLimit() ? true : null"
+          aria-describedby="strategy-hint strategy-count"
+        ></textarea>
+      } @else {
+        <div class="strategy__preview">
+          @if (isEmpty()) {
+            <p class="text-sm text-subtle">Nothing to preview yet.</p>
+          } @else {
+            <app-markdown [text]="state.strategy()" />
+          }
+        </div>
+      }
+
+      <footer class="strategy__foot">
+        <p id="strategy-hint" class="field-hint">
+          Markdown works: <code>**bold**</code>, <code>_italic_</code>, <code>## heading</code>,
+          <code>- list</code>, <code>[text](link)</code>. Shown on the team's page when you share
+          it.
+        </p>
+        <span
+          id="strategy-count"
+          class="tabular shrink-0 text-xs"
+          [class.text-subtle]="!overLimit()"
+          [class.text-danger]="overLimit()"
+        >
+          {{ length() | number }} / {{ maxLength | number }}
+        </span>
+      </footer>
+    </section>
+  </div>
+</div>

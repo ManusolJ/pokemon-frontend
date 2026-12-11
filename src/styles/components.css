@@ -608,6 +608,25 @@
     color: var(--color-content);
   }
 
+  /* Marks a builder draft with edits its saved team lacks. */
+  .unsaved {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    white-space: nowrap;
+    color: var(--color-subtle);
+  }
+
+  .unsaved::before {
+    content: '';
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    background-color: var(--color-warning);
+  }
+
   /* --------------------------------------------------------------- Layout */
 
   .page {

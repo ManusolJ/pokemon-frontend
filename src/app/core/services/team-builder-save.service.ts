@@ -1,15 +1,22 @@
 import { describeHttpError } from '@shared/utils/http-error.util';
+import { displayName as toDisplayName } from '@shared/utils/display-name.util';
+import { MAX_STRATEGY_LENGTH, MAX_TEAM_NAME_LENGTH } from '@shared/constants/teams.constants';
+
+import { MoveRead } from '@shared/interfaces/pokemon/move/move-read.interface';
+import { TeamMember } from '@shared/interfaces/team-builder/member/team-member.interface';
+import { TeamPokemonCreate } from '@shared/interfaces/pokemon/team/team-pokemon-create.interface';
 
 import { TeamRead } from '@shared/interfaces/pokemon/team/team-read.interface';
 import { TeamCreate } from '@shared/interfaces/pokemon/team/team-create.interface';
 import { TeamUpdate } from '@shared/interfaces/pokemon/team/team-update.interface';
 
 import { TeamService } from './team.service';
+import { TokenService } from './token.service';
 import { TeamBuilderStateService } from './team-builder-state.service';
 
 import { Observable } from 'rxjs';
 
-import { inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 
 const LEGACY_DRAFT_MESSAGE =
@@ -24,6 +31,7 @@ const LEGACY_DRAFT_MESSAGE =
 @Injectable({ providedIn: 'root' })
 export class TeamBuilderSaveService {
   private readonly teamService = inject(TeamService);
+  private readonly tokenService = inject(TokenService);
   private readonly state = inject(TeamBuilderStateService);
 
   private readonly _saving = signal(false);
@@ -40,6 +48,66 @@ export class TeamBuilderSaveService {
   readonly conflict = this._conflict.asReadonly();
   /** The team the last save wrote, while the builder still shows that draft. */
   readonly savedTeamId = this._savedTeamId.asReadonly();
+
+  /** Why the draft can't be saved as it stands, or null when it can. */
+  readonly blocker = computed<string | null>(() => {
+    if (!this.tokenService.isAuthenticated()) {
+      return 'Log in to save this team.';
+    }
+
+    const name = this.state.teamName().trim();
+
+    if (name.length === 0) {
+      return 'Give the team a name before saving.';
+    }
+
+    if (name.length > MAX_TEAM_NAME_LENGTH) {
+      return `The team name must be at most ${MAX_TEAM_NAME_LENGTH} characters.`;
+    }
+
+    if (this.state.strategy().length > MAX_STRATEGY_LENGTH) {
+      return `The strategy must be at most ${MAX_STRATEGY_LENGTH.toLocaleString('en')} characters.`;
+    }
+
+    const filled = this.state.members().filter((m): m is TeamMember => m !== null);
+
+    if (filled.length === 0) {
+      return 'Add at least one Pokémon before saving.';
+    }
+
+    const withoutAbility = filled.find((m) => m.ability === null);
+
+    if (withoutAbility) {
+      return `${displayName(withoutAbility)} needs an ability.`;
+    }
+
+    const withoutMove = filled.find((m) => m.moves.every((move) => move === null));
+
+    if (withoutMove) {
+      return `${displayName(withoutMove)} needs at least one move.`;
+    }
+
+    return null;
+  });
+
+  readonly canSave = computed(() => !this._saving() && this.blocker() === null);
+
+  /** Saves the builder's current draft, if nothing blocks it. */
+  saveDraft(): void {
+    if (!this.canSave()) {
+      return;
+    }
+
+    this.save({
+      name: this.state.teamName().trim(),
+      isPublic: !this.state.isPrivate(),
+      strategy: this.state.strategy().trim(),
+      pokemon: this.state
+        .members()
+        .filter((m): m is TeamMember => m !== null)
+        .map(toBackendPokemon),
+    });
+  }
 
   /** Creates the team, or updates the draft's saved team. Ignored while a save is running. */
   save(payload: TeamCreate): void {
@@ -115,4 +183,38 @@ export class TeamBuilderSaveService {
     const update: TeamUpdate = { ...payload, version };
     return this.teamService.updateTeam(sourceId, update);
   }
+}
+
+function toBackendPokemon(member: TeamMember): TeamPokemonCreate {
+  if (!member.ability) {
+    throw new Error(`Cannot save team member ${member.name}: ability is required.`);
+  }
+
+  return {
+    pokemonId: member.pokemonId,
+    abilityId: member.ability.id,
+    natureId: member.nature?.id,
+    itemId: member.item?.id,
+    teraTypeId: member.teraType?.id,
+    nickname: member.nickname || undefined,
+    level: member.level,
+    shiny: member.shiny,
+    evHp: member.evs.hp,
+    evAtk: member.evs.attack,
+    evDef: member.evs.defense,
+    evSpAtk: member.evs.specialAttack,
+    evSpDef: member.evs.specialDefense,
+    evSpeed: member.evs.speed,
+    ivHp: member.ivs.hp,
+    ivAtk: member.ivs.attack,
+    ivDef: member.ivs.defense,
+    ivSpAtk: member.ivs.specialAttack,
+    ivSpDef: member.ivs.specialDefense,
+    ivSpeed: member.ivs.speed,
+    moveIds: member.moves.filter((move): move is MoveRead => move !== null).map((move) => move.id),
+  };
+}
+
+function displayName(member: TeamMember): string {
+  return member.nickname || toDisplayName(member.name);
 }

@@ -1,13 +1,17 @@
 import { TeamRead } from '@shared/interfaces/pokemon/team/team-read.interface';
 import { TeamCreate } from '@shared/interfaces/pokemon/team/team-create.interface';
 import { TeamUpdate } from '@shared/interfaces/pokemon/team/team-update.interface';
+import { TeamMember } from '@shared/interfaces/team-builder/member/team-member.interface';
+import { MAX_STRATEGY_LENGTH } from '@shared/constants/teams.constants';
 
 import { TeamService } from './team.service';
+import { TokenService } from './token.service';
 import { TeamBuilderSaveService } from './team-builder-save.service';
 import { TeamBuilderStateService } from './team-builder-state.service';
 
 import { Subject } from 'rxjs';
 
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 /**
@@ -21,7 +25,7 @@ describe('TeamBuilderSaveService', () => {
   let updates: number[];
   let updateBodies: TeamUpdate[];
 
-  const payload: TeamCreate = { name: 'Kanto', isPublic: false, pokemon: [] };
+  const payload: TeamCreate = { name: 'Kanto', isPublic: false, strategy: '', pokemon: [] };
   const saved = (id: number, version = 0) => ({ id, version }) as TeamRead;
 
   beforeEach(() => {
@@ -48,6 +52,7 @@ describe('TeamBuilderSaveService', () => {
         TeamBuilderSaveService,
         TeamBuilderStateService,
         { provide: TeamService, useValue: teamService },
+        { provide: TokenService, useValue: { isAuthenticated: signal(true) } },
       ],
     });
   });
@@ -94,6 +99,7 @@ describe('TeamBuilderSaveService', () => {
     state().loadFromTeam({
       name: 'Other',
       isPrivate: true,
+      strategy: '',
       members: [null, null, null, null, null, null],
       sourceId: 7,
       sourceVersion: 3,
@@ -126,10 +132,72 @@ describe('TeamBuilderSaveService', () => {
   });
 });
 
+describe('TeamBuilderSaveService draft saves', () => {
+  let createBodies: TeamCreate[];
+
+  const member = {
+    pokemonId: 727,
+    name: 'incineroar',
+    nickname: '',
+    level: 50,
+    shiny: false,
+    ability: { id: 1, name: 'intimidate' },
+    nature: null,
+    item: null,
+    teraType: null,
+    evs: { hp: 0, attack: 0, defense: 0, specialAttack: 0, specialDefense: 0, speed: 0 },
+    ivs: { hp: 31, attack: 31, defense: 31, specialAttack: 31, specialDefense: 31, speed: 31 },
+    moves: [{ id: 5, name: 'fake-out' }, null, null, null],
+  } as unknown as TeamMember;
+
+  beforeEach(() => {
+    localStorage.clear();
+    createBodies = [];
+    TestBed.configureTestingModule({
+      providers: [
+        TeamBuilderSaveService,
+        TeamBuilderStateService,
+        {
+          provide: TeamService,
+          useValue: {
+            createTeam: (body: TeamCreate) => {
+              createBodies.push(body);
+              return new Subject<TeamRead>();
+            },
+          },
+        },
+        { provide: TokenService, useValue: { isAuthenticated: signal(true) } },
+      ],
+    });
+    const state = TestBed.inject(TeamBuilderStateService);
+    state.setTeamName('Sun Room');
+    state.addMember(0, member);
+  });
+
+  it('sends the strategy with the team, trimmed', () => {
+    TestBed.inject(TeamBuilderStateService).setStrategy('\n## Game plan\n\nLead Incineroar.\n\n');
+    TestBed.inject(TeamBuilderSaveService).saveDraft();
+
+    expect(createBodies).toHaveLength(1);
+    expect(createBodies[0].strategy).toBe('## Game plan\n\nLead Incineroar.');
+    expect(createBodies[0].pokemon[0].moveIds).toEqual([5]);
+  });
+
+  it('refuses a strategy over the limit before sending anything', () => {
+    TestBed.inject(TeamBuilderStateService).setStrategy('a'.repeat(MAX_STRATEGY_LENGTH + 1));
+    const saver = TestBed.inject(TeamBuilderSaveService);
+
+    expect(saver.blocker()).toContain('strategy');
+    saver.saveDraft();
+    expect(createBodies).toHaveLength(0);
+  });
+});
+
 function draftOf(sourceId: number | null, sourceVersion: number | null) {
   return {
     name: 'Kanto',
     isPrivate: true,
+    strategy: '',
     members: [null, null, null, null, null, null],
     sourceId,
     sourceVersion,

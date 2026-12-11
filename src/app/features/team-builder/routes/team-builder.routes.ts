@@ -35,6 +35,18 @@ export const TEAM_BUILDER_ROUTES: Routes = [
             (m) => m.AnalysisTab,
           ),
       },
+      {
+        path: 'strategy',
+        title: 'Team Strategy',
+        data: {
+          description:
+            'Write up how your team plays: leads, threats, EV spreads and replays, with Markdown formatting.',
+        },
+        loadComponent: () =>
+          import('@features/team-builder/components/strategy-tab/strategy-tab').then(
+            (m) => m.StrategyTab,
+          ),
+      },
     ],
   },
 ];

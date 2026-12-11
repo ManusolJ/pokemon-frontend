@@ -14,12 +14,14 @@ import { TeamHydrationService } from '@core/services/team-hydration.service';
 import { TeamBuilderStateService } from '@core/services/team-builder-state.service';
 
 import { Modal } from '@shared/components/modal/modal';
+import { Markdown } from '@shared/components/markdown/markdown';
 import { TypeBadge } from '@shared/components/type-badge/type-badge';
 
 import { copyToClipboard, shareLinkUrl } from '@shared/utils/share.util';
 import { describeHttpError } from '@shared/utils/http-error.util';
 import { formatRelativeDate } from '@shared/utils/format-date.util';
 import { displayName } from '@shared/utils/display-name.util';
+import { markdownToPlainText } from '@shared/utils/markdown.util';
 
 import { SeoService } from '@core/seo/seo.service';
 import {
@@ -53,11 +55,15 @@ import {
 
 import { rxResource, takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 
+/** Search engines cut descriptions at about this length. */
+const DESCRIPTION_MAX_LENGTH = 160;
+
 export type TeamDetailMode = 'public' | 'own' | 'shared';
 
 @Component({
   imports: [
     Modal,
+    Markdown,
     TypeBadge,
     RouterLink,
     LikeButton,
@@ -318,7 +324,18 @@ function describeTeam(team: TeamRead): string {
   const roster =
     names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0];
 
-  return roster
-    ? `A Pokémon team by ${team.owner.username}: ${roster}. Open it in the team builder to see sets and type coverage.`
-    : `An empty Pokémon team by ${team.owner.username}.`;
+  if (!roster) {
+    return `An empty Pokémon team by ${team.owner.username}.`;
+  }
+
+  const intro = `A Pokémon team by ${team.owner.username}: ${roster}.`;
+  const strategy = team.strategy ? markdownToPlainText(team.strategy) : '';
+
+  return strategy
+    ? clip(`${intro} ${strategy}`, DESCRIPTION_MAX_LENGTH)
+    : `${intro} Open it in the team builder to see sets and type coverage.`;
+}
+
+function clip(text: string, max: number): string {
+  return text.length <= max ? text : `${text.slice(0, max - 1).trimEnd()}…`;
 }

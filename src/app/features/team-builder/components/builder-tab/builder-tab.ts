@@ -1,18 +1,14 @@
 import { TEAMS_MY_PATH } from '@shared/constants/teams.constants';
-import { displayName as toDisplayName } from '@shared/utils/display-name.util';
 
 import { MAX_TEAM_NAME_LENGTH } from '@shared/constants/teams.constants';
 
 import { ItemRead } from '@shared/interfaces/pokemon/item/item-read.interface';
 import { MoveRead } from '@shared/interfaces/pokemon/move/move-read.interface';
-import { TeamCreate } from '@shared/interfaces/pokemon/team/team-create.interface';
 import { NatureRead } from '@shared/interfaces/pokemon/nature/nature-read.interface';
 import { ItemSummary } from '@shared/interfaces/pokemon/item/item-summary.interface';
 import { PokemonRead } from '@shared/interfaces/pokemon/pokemon/pokemon-read.interface';
 import { AbilityRead } from '@shared/interfaces/pokemon/ability/ability-read.interface';
-import { TeamMember } from '@shared/interfaces/team-builder/member/team-member.interface';
 import { AbilitySummary } from '@shared/interfaces/pokemon/ability/ability-summary.interface';
-import { TeamPokemonCreate } from '@shared/interfaces/pokemon/team/team-pokemon-create.interface';
 
 import { AuthService } from '@core/services/auth.service';
 import { TypeService } from '@core/services/type.service';
@@ -153,45 +149,11 @@ export class BuilderTab {
     () => this.state.activeMember()?.ability?.id ?? null,
   );
 
-  protected readonly saveBlocker = computed<string | null>(() => {
-    if (!this.isAuthenticated()) {
-      return 'Log in to save this team.';
-    }
-
-    const name = this.state.teamName().trim();
-
-    if (name.length === 0) {
-      return 'Give the team a name before saving.';
-    }
-
-    if (name.length > MAX_TEAM_NAME_LENGTH) {
-      return `The team name must be at most ${MAX_TEAM_NAME_LENGTH} characters.`;
-    }
-
-    const filled = this.state.members().filter((m): m is TeamMember => m !== null);
-
-    if (filled.length === 0) {
-      return 'Add at least one Pokémon before saving.';
-    }
-
-    const withoutAbility = filled.find((m) => m.ability === null);
-
-    if (withoutAbility) {
-      return `${displayName(withoutAbility)} needs an ability.`;
-    }
-
-    const withoutMove = filled.find((m) => m.moves.every((move) => move === null));
-
-    if (withoutMove) {
-      return `${displayName(withoutMove)} needs at least one move.`;
-    }
-
-    return null;
-  });
+  protected readonly saveBlocker = this.saver.blocker;
 
   protected readonly hasMembers = computed(() => this.state.members().some((m) => m !== null));
 
-  protected readonly canSave = computed(() => !this.saving() && this.saveBlocker() === null);
+  protected readonly canSave = this.saver.canSave;
 
   constructor() {
     // A save still running keeps its result for when the user comes back to the builder.
@@ -311,20 +273,7 @@ export class BuilderTab {
   }
 
   protected save(): void {
-    if (!this.canSave()) {
-      return;
-    }
-
-    const payload: TeamCreate = {
-      name: this.state.teamName().trim(),
-      isPublic: !this.state.isPrivate(),
-      pokemon: this.state
-        .members()
-        .filter((m): m is TeamMember => m !== null)
-        .map((m) => this.toBackendPokemon(m)),
-    };
-
-    this.saver.save(payload);
+    this.saver.saveDraft();
   }
 
   /** Keeps a conflicting draft by saving it as a new team instead of over the changed one. */
@@ -332,40 +281,4 @@ export class BuilderTab {
     this.state.detachFromSource();
     this.save();
   }
-
-  private toBackendPokemon(member: TeamMember): TeamPokemonCreate {
-    if (!member.ability) {
-      throw new Error(`Cannot save team member ${member.name}: ability is required.`);
-    }
-
-    return {
-      pokemonId: member.pokemonId,
-      abilityId: member.ability.id,
-      natureId: member.nature?.id,
-      itemId: member.item?.id,
-      teraTypeId: member.teraType?.id,
-      nickname: member.nickname || undefined,
-      level: member.level,
-      shiny: member.shiny,
-      evHp: member.evs.hp,
-      evAtk: member.evs.attack,
-      evDef: member.evs.defense,
-      evSpAtk: member.evs.specialAttack,
-      evSpDef: member.evs.specialDefense,
-      evSpeed: member.evs.speed,
-      ivHp: member.ivs.hp,
-      ivAtk: member.ivs.attack,
-      ivDef: member.ivs.defense,
-      ivSpAtk: member.ivs.specialAttack,
-      ivSpDef: member.ivs.specialDefense,
-      ivSpeed: member.ivs.speed,
-      moveIds: member.moves
-        .filter((move): move is MoveRead => move !== null)
-        .map((move) => move.id),
-    };
-  }
-}
-
-function displayName(member: TeamMember): string {
-  return member.nickname || toDisplayName(member.name);
 }

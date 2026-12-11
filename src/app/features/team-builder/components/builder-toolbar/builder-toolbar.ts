@@ -15,5 +15,6 @@ export class BuilderToolbar {
   protected readonly tabs: readonly NavItem[] = [
     { label: 'Builder', path: '/team-builder/builder' },
     { label: 'Analysis', path: '/team-builder/analysis' },
+    { label: 'Strategy', path: '/team-builder/strategy' },
   ];
 }

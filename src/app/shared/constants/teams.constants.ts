@@ -9,5 +9,6 @@ export const TEAMS_SEARCH_DEBOUNCE_MS = 300;
 
 export const MAX_TEAM_NAME_LENGTH = 50;
 export const MAX_NICKNAME_LENGTH = 12;
+export const MAX_STRATEGY_LENGTH = 10_000;
 export const MIN_MOVES_PER_MEMBER = 1;
 export const MAX_MOVES_PER_MEMBER = 4;

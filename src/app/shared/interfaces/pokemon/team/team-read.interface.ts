@@ -6,6 +6,8 @@ export interface TeamRead {
   name: string;
   slug: string;
   isPublic: boolean;
+  /** Markdown; null when the team has none. */
+  strategy: string | null;
   likeCount: number;
   createdAt: string;
   updatedAt: string;
