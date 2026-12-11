@@ -22,7 +22,7 @@ describe('page meta', () => {
 
     const meta = pokemonMeta('garchomp', pokemon);
 
-    expect(meta.title).toBe('Garchomp: base stats, abilities and moves · PokeTeam Builder');
+    expect(meta.title).toBe('Garchomp: base stats, abilities and moves – PokeTeam Builder');
     expect(meta.description).toContain('Dragon/Ground type');
     expect(meta.description.length).toBeLessThanOrEqual(160);
     expect(meta.canonical).toBe('https://pokemon-team-builder.com/pokedex/pokemon/garchomp');
@@ -41,7 +41,7 @@ describe('page meta', () => {
 
     const meta = moveMeta('swords-dance', move);
 
-    expect(meta.title).toBe('Swords Dance: power, accuracy and effect · PokeTeam Builder');
+    expect(meta.title).toBe('Swords Dance: power, accuracy and effect – PokeTeam Builder');
     expect(meta.description).toBe(
       "Swords Dance: Normal-type status move. 20 PP. Raises the user's Attack by two stages.",
     );

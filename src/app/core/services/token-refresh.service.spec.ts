@@ -141,60 +141,6 @@ describe('TokenRefreshService', () => {
     expect(errors).toHaveLength(2);
   });
 
-  it('renewAfterInFlight starts a new request rather than sharing the pending one', () => {
-    const target = service();
-    let shared: string | undefined;
-    let queued: string | undefined;
-
-    target.refresh().subscribe((token) => (shared = token));
-    target.renewAfterInFlight().subscribe((token) => (queued = token));
-
-    const firstCycle = responses;
-    responses = new Subject<TokenResponse>();
-
-    firstCycle.next(response('in-flight'));
-    firstCycle.complete();
-
-    responses.next(response('minted-after'));
-    responses.complete();
-
-    expect(shared).toBe('in-flight');
-    expect(queued).toBe('minted-after');
-    expect(refreshCalls).toBe(2);
-  });
-
-  it('renewAfterInFlight refreshes immediately when nothing is pending', () => {
-    const target = service();
-    let token: string | undefined;
-
-    target.renewAfterInFlight().subscribe((value) => (token = value));
-    responses.next(response('fresh'));
-    responses.complete();
-
-    expect(refreshCalls).toBe(1);
-    expect(token).toBe('fresh');
-  });
-
-  it('renewAfterInFlight still renews when the pending call failed', () => {
-    const target = service();
-
-    target.refresh().subscribe({ error: () => {} });
-
-    let recovered: string | undefined;
-    target.renewAfterInFlight().subscribe((token) => (recovered = token));
-
-    const failing = responses;
-    responses = new Subject<TokenResponse>();
-
-    failing.error(new Error('refresh rejected'));
-
-    responses.next(response('recovered'));
-    responses.complete();
-
-    expect(recovered).toBe('recovered');
-    expect(refreshCalls).toBe(2);
-  });
-
   it('surfaces an immediate failure to the caller', () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({

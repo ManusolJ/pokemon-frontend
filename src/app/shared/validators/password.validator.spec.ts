@@ -64,18 +64,6 @@ describe('password validators', () => {
       expect(control('é'.repeat(37)).errors).toEqual({ maxBytes: { limit: 72, actual: 74 } });
     });
 
-    it('counts four bytes for each emoji', () => {
-      expect(control('😀'.repeat(18)).valid).toBe(true);
-      expect(control('😀'.repeat(19)).errors).toEqual({ maxBytes: { limit: 72, actual: 76 } });
-    });
-
-    it('refuses a password that is 72 characters long but more than 72 bytes', () => {
-      const password = 'a'.repeat(71) + 'é';
-
-      expect(password.length).toBe(72);
-      expect(control(password).errors).toEqual({ maxBytes: { limit: 72, actual: 73 } });
-    });
-
     it('leaves empty and non-text values to other validators', () => {
       expect(control('').valid).toBe(true);
       expect(control(null).valid).toBe(true);

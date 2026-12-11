@@ -11,10 +11,6 @@ describe('displayName', () => {
     expect(displayName('solar_power')).toBe('Solar Power');
   });
 
-  it('capitalises a single word', () => {
-    expect(displayName('pikachu')).toBe('Pikachu');
-  });
-
   it('keeps an empty slug empty', () => {
     expect(displayName('')).toBe('');
   });

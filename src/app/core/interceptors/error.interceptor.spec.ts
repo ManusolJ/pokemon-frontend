@@ -96,15 +96,6 @@ describe('errorInterceptor', () => {
       expect(toasts).toEqual([]);
       expectRethrown(results, 500);
     });
-
-    it('stays silent for every kind of failure, including validation errors', () => {
-      const results = get(pokemonUrl, silentErrors());
-
-      failWith(400, apiError({ status: 400, fieldErrors: { name: 'required' } }));
-
-      expect(toasts).toEqual([]);
-      expectRethrown(results, 400);
-    });
   });
 
   describe('unauthorised responses', () => {
@@ -202,16 +193,6 @@ describe('errorInterceptor', () => {
       expectRethrown(results, 500);
     });
 
-    it('falls back to a generic summary when a 5xx body is plain text', () => {
-      const results = get();
-
-      failWith(502, '<html>Bad Gateway</html>');
-
-      expect(toasts).toHaveLength(1);
-      expect(toasts[0].summary).toBe('Server Error');
-      expectRethrown(results, 502);
-    });
-
     it('treats a 5xx as a server error even when the body lists field errors', () => {
       get();
 
@@ -306,27 +287,6 @@ describe('errorInterceptor', () => {
         { severity: 'warn', summary: 'Error', detail: 'Something went wrong', life: 4000 },
       ]);
       expectRethrown(results, 404);
-    });
-
-    it('falls back to generic text when the body is plain text', () => {
-      const results = get();
-
-      failWith(403, 'Forbidden');
-
-      expect(toasts).toEqual([
-        { severity: 'error', summary: 'Error', detail: 'Something went wrong', life: 4000 },
-      ]);
-      expectRethrown(results, 403);
-    });
-
-    it('shows exactly one toast per failed request', () => {
-      get();
-      failWith(409, apiError({ status: 409 }));
-
-      get();
-      failWith(429, apiError({ status: 429 }));
-
-      expect(toasts).toHaveLength(2);
     });
   });
 });

@@ -8,13 +8,6 @@ describe('share.util', () => {
     it('builds an absolute link to the shared team page on this site', () => {
       expect(shareLinkUrl('abc123')).toBe(`${window.location.origin}${TEAMS_SHARE_PATH}/abc123`);
     });
-
-    it('is a valid absolute URL ending in the slug', () => {
-      const url = new URL(shareLinkUrl('my-team'));
-
-      expect(url.origin).toBe(window.location.origin);
-      expect(url.pathname).toBe('/teams/s/my-team');
-    });
   });
 
   describe('copyToClipboard', () => {

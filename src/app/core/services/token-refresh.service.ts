@@ -5,16 +5,12 @@ import {
   map,
   tap,
   from,
-  EMPTY,
   defer,
-  concat,
   finalize,
-  catchError,
   Observable,
   throwError,
   shareReplay,
   firstValueFrom,
-  ignoreElements,
 } from 'rxjs';
 
 import { inject, Injectable } from '@angular/core';
@@ -39,9 +35,9 @@ export class TokenRefreshService {
       return throwError(() => new Error('No refresh token available'));
     }
 
-    // Release on complete/error *before* shareReplay passes them on: a caller chained after
-    // this request (renewAfterInFlight) must find the slot empty and start a new one. finalize
-    // covers the remaining case, the source being torn down without settling.
+    // Release on complete/error *before* shareReplay passes them on, so a caller reacting to
+    // the result finds the slot empty and starts a new request. finalize covers the remaining
+    // case, the source being torn down without settling.
     this.inFlight ??= this.renewAcrossTabs().pipe(
       tap({
         complete: () => this.release(),
@@ -52,22 +48,6 @@ export class TokenRefreshService {
     );
 
     return this.inFlight;
-  }
-
-  renewAfterInFlight(): Observable<string> {
-    const pending = this.inFlight;
-
-    if (!pending) {
-      return this.refresh();
-    }
-
-    return concat(
-      pending.pipe(
-        ignoreElements(),
-        catchError(() => EMPTY),
-      ),
-      defer(() => this.refresh()),
-    );
   }
 
   /**

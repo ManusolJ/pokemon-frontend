@@ -94,7 +94,6 @@ describe('adminGuard', () => {
 
     const result = await run('/admin/users');
 
-    expect(serialized(result)).toBe(loginFor('/admin/users'));
     expect(serialized(result)).toBe('/auth/login?redirectTo=%2Fadmin%2Fusers');
     expect(refreshCalls).toBe(0);
   });
@@ -138,16 +137,6 @@ describe('adminGuard', () => {
 
     expect(result).toBe(true);
     expect(checkedRoles).toEqual([AUTHORITY_ADMIN]);
-  });
-
-  it('sends a non-admin home after renewing a session about to expire', async () => {
-    expiringSoon = true;
-    roles = ['ROLE_USER'];
-
-    const result = await run('/admin/users');
-
-    expect(serialized(result)).toBe('/');
-    expect(refreshCalls).toBe(1);
   });
 
   it('sends the user to sign in when a session about to expire cannot be renewed', async () => {

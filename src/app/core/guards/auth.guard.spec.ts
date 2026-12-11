@@ -83,7 +83,6 @@ describe('authGuard', () => {
 
     const result = await run('/profile?tab=teams');
 
-    expect(serialized(result)).toBe(loginFor('/profile?tab=teams'));
     expect(serialized(result)).toBe('/auth/login?redirectTo=%2Fprofile%3Ftab%3Dteams');
     expect(refreshCalls).toBe(0);
   });

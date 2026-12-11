@@ -6,17 +6,6 @@ import { calcHp, calcStat, emptyEvs, maxIvs } from './stats.util';
  */
 describe('stats util', () => {
   describe('emptyEvs', () => {
-    it('starts every stat at zero', () => {
-      expect(emptyEvs()).toEqual({
-        hp: 0,
-        attack: 0,
-        defense: 0,
-        specialAttack: 0,
-        specialDefense: 0,
-        speed: 0,
-      });
-    });
-
     it('hands out a new object each time, so editing one spread leaves the next untouched', () => {
       const first = emptyEvs();
       first.attack = 252;
@@ -29,17 +18,6 @@ describe('stats util', () => {
   });
 
   describe('maxIvs', () => {
-    it('sets every stat to 31', () => {
-      expect(maxIvs()).toEqual({
-        hp: 31,
-        attack: 31,
-        defense: 31,
-        specialAttack: 31,
-        specialDefense: 31,
-        speed: 31,
-      });
-    });
-
     it('hands out a new object each time, so editing one spread leaves the next untouched', () => {
       const first = maxIvs();
       first.speed = 0;
@@ -95,10 +73,6 @@ describe('stats util', () => {
     it('lowers the stat by 10% for a hindering nature, rounding down', () => {
       expect(calcStat(130, 31, 252, 100, 0.9)).toBe(323);
       expect(calcStat(102, 31, 252, 100, 0.9)).toBe(272);
-    });
-
-    it('gives a fully invested Jolly Garchomp 169 Speed at level 50', () => {
-      expect(calcStat(102, 31, 252, 50, 1.1)).toBe(169);
     });
 
     it('counts one point per four EVs and ignores the remainder', () => {

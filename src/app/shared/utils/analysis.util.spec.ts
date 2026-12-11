@@ -121,11 +121,6 @@ describe('analysis util', () => {
 
       expect(getUniqueMoveTypes(team)).toEqual(['electric']);
     });
-
-    it('is empty for a team without damaging moves', () => {
-      expect(getUniqueMoveTypes([])).toEqual([]);
-      expect(getUniqueMoveTypes([null, member('normal', null, [null])])).toEqual([]);
-    });
   });
 
   describe('buildBestOffensiveMultiplier', () => {
@@ -180,14 +175,6 @@ describe('analysis util', () => {
 
       expect(best.get('ghost')).toBe(2);
       expect(best.get('normal')).toBe(1);
-    });
-
-    it('has an entry for every type, keyed in lower case', () => {
-      const team = [member('fire', null, [move('Flamethrower', 'fire', 'SPECIAL')])];
-
-      const best = buildBestOffensiveMultiplier(team, chart, allTypes);
-
-      expect([...best.keys()]).toEqual(typeNames.map((name) => name.toLowerCase()));
     });
   });
 

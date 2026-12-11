@@ -5,11 +5,6 @@ import { getTypeColor } from './get-type-color.util';
 
 /** Every type chip and accent is painted from this lookup; a missing type must stay neutral. */
 describe('getTypeColor', () => {
-  it('returns the palette colour of a known type', () => {
-    expect(getTypeColor('fire')).toBe('#EE8130');
-    expect(getTypeColor(PokemonType.WATER)).toBe('#6390F0');
-  });
-
   it('has a colour for every Pokemon type', () => {
     for (const type of Object.values(PokemonType)) {
       expect(getTypeColor(type)).toBe(TYPE_COLORS[type]);

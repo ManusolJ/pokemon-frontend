@@ -10,13 +10,6 @@ describe('keepWhileLoading', () => {
     return { isLoading, value };
   }
 
-  it('passes the value through when nothing is loading', () => {
-    const resource = fakeResource(['bulbasaur']);
-    const kept = keepWhileLoading(resource);
-
-    expect(kept()).toEqual(['bulbasaur']);
-  });
-
   it('keeps the last value while the next one loads', () => {
     const resource = fakeResource(['bulbasaur']);
     const kept = keepWhileLoading(resource);
