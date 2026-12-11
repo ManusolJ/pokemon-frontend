@@ -19,6 +19,7 @@ import { BaseApiService } from './base-api.service';
 import { Observable } from 'rxjs';
 
 import { Injectable } from '@angular/core';
+import { HttpContext } from '@angular/common/http';
 
 const ENDPOINT = 'pokemon/';
 
@@ -29,9 +30,11 @@ export class PokemonService extends BaseApiService {
   }
 
   /** The default form of the species with this PokéAPI slug, e.g. `garchomp`. Cacheable GET. */
-  getDefaultFormBySpecies(speciesName: string): Observable<PokemonRead> {
+  getDefaultFormBySpecies(speciesName: string, context?: HttpContext): Observable<PokemonRead> {
     return this.get<PokemonRead>(
       `${ENDPOINT}${BY_SPECIES_ENDPOINT}/${encodeURIComponent(speciesName)}`,
+      undefined,
+      context,
     );
   }
 

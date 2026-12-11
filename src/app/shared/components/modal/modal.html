@@ -2,6 +2,7 @@
   #dialog
   class="modal"
   [class.modal--sm]="size() === 'sm'"
+  [class.modal--md]="size() === 'md'"
   [attr.aria-labelledby]="titleId"
   (cancel)="onCancel($event)"
 >

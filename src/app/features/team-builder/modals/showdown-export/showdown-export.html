@@ -1,0 +1,46 @@
+<app-modal size="md" title="Export to Showdown" [open]="open()" (closed)="close()">
+  <div class="flex flex-col gap-3 px-5 py-4">
+    @if (paste()) {
+      <div class="field">
+        <label for="showdown-export" class="field-label">Team text</label>
+        <textarea
+          #exportText
+          id="showdown-export"
+          rows="14"
+          readonly
+          class="input font-mono text-xs"
+          spellcheck="false"
+          [value]="paste()"
+          (focus)="exportText.select()"
+          aria-describedby="showdown-export-hint"
+        ></textarea>
+        <p id="showdown-export-hint" class="field-hint">
+          In Showdown's teambuilder, choose New Team, then Import from text and paste it. It also
+          works on PokéPaste.
+        </p>
+      </div>
+
+      @if (copyFailed()) {
+        <p class="alert alert-warning" role="alert">
+          <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+          <span>Couldn't copy automatically. Select the text and copy it yourself.</span>
+        </p>
+      }
+    } @else {
+      <p class="text-sm text-muted">Add a Pokémon to the team to export it.</p>
+    }
+  </div>
+
+  <div modal-footer class="flex justify-end gap-2">
+    <button type="button" class="btn btn-ghost" (click)="close()">Close</button>
+    <button type="button" class="btn btn-primary" (click)="copy()" [disabled]="!paste()">
+      <span aria-live="polite">
+        @if (copied()) {
+          <i class="pi pi-check text-xs" aria-hidden="true"></i> Copied
+        } @else {
+          <i class="pi pi-copy text-xs" aria-hidden="true"></i> Copy text
+        }
+      </span>
+    </button>
+  </div>
+</app-modal>

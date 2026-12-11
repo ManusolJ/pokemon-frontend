@@ -15,6 +15,10 @@
   width: min(28rem, calc(100vw - 2rem));
 }
 
+.modal--md {
+  width: min(40rem, calc(100vw - 2rem));
+}
+
 .modal::backdrop {
   background-color: rgb(0 0 0 / 0.55);
   backdrop-filter: blur(2px);

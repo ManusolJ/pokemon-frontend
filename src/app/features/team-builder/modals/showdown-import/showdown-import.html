@@ -1,0 +1,75 @@
+<app-modal size="md" title="Import from Showdown" [open]="open()" (closed)="close()">
+  @if (warnings(); as notes) {
+    <div class="flex flex-col gap-3 px-5 py-4 text-sm">
+      <p class="alert alert-success" role="status">
+        <i class="pi pi-check-circle" aria-hidden="true"></i>
+        <span>Team imported. A few things couldn't be matched and were left out:</span>
+      </p>
+      <ul class="list-disc space-y-1 pl-5 text-muted">
+        @for (note of notes; track $index) {
+          <li>{{ note }}</li>
+        }
+      </ul>
+    </div>
+  } @else {
+    <div class="flex flex-col gap-3 px-5 py-4">
+      <div class="field">
+        <label for="showdown-paste" class="field-label">Team text</label>
+        <textarea
+          #paste
+          id="showdown-paste"
+          rows="12"
+          class="input font-mono text-xs"
+          spellcheck="false"
+          autocomplete="off"
+          autofocus
+          [placeholder]="placeholder"
+          [value]="text()"
+          (input)="text.set(paste.value)"
+          [attr.aria-invalid]="error() ? true : null"
+          aria-describedby="showdown-paste-hint"
+        ></textarea>
+        <p id="showdown-paste-hint" class="field-hint">
+          In Showdown's teambuilder, open the team, choose Import/Export and copy the text. Text
+          from PokéPaste works too.
+        </p>
+      </div>
+
+      @if (state.hasUnsavedChanges()) {
+        <p class="alert alert-warning">
+          <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+          <span
+            >Importing replaces your current draft. Its unsaved changes can't be recovered.</span
+          >
+        </p>
+      }
+
+      @if (error(); as message) {
+        <p class="alert alert-danger" role="alert">
+          <i class="pi pi-times-circle" aria-hidden="true"></i>{{ message }}
+        </p>
+      }
+    </div>
+  }
+
+  <div modal-footer class="flex justify-end gap-2">
+    @if (warnings()) {
+      <button type="button" class="btn btn-primary" (click)="close()">Done</button>
+    } @else {
+      <button type="button" class="btn btn-ghost" (click)="close()">Cancel</button>
+      <button
+        type="button"
+        class="btn btn-primary"
+        (click)="submit()"
+        [disabled]="!canSubmit()"
+        [attr.aria-busy]="importing()"
+      >
+        @if (importing()) {
+          <i class="pi pi-spin pi-spinner" aria-hidden="true"></i> Importing…
+        } @else {
+          <i class="pi pi-file-import text-xs" aria-hidden="true"></i> Import team
+        }
+      </button>
+    }
+  </div>
+</app-modal>

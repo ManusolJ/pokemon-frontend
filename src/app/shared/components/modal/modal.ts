@@ -21,7 +21,7 @@ export class Modal {
   readonly open = input.required<boolean>();
   readonly title = input.required<string>();
   readonly dismissable = input<boolean>(true);
-  readonly size = input<'sm' | 'lg'>('lg');
+  readonly size = input<'sm' | 'md' | 'lg'>('lg');
 
   readonly closed = output<void>();
 

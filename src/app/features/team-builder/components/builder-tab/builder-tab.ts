@@ -1,7 +1,6 @@
 import { TEAMS_MY_PATH } from '@shared/constants/teams.constants';
 import { displayName as toDisplayName } from '@shared/utils/display-name.util';
 
-import { LEVEL_MAX } from '@shared/constants/stat.constants';
 import { MAX_TEAM_NAME_LENGTH } from '@shared/constants/teams.constants';
 
 import { ItemRead } from '@shared/interfaces/pokemon/item/item-read.interface';
@@ -34,8 +33,10 @@ import { ItemPicker } from '@features/team-builder/modals/item-picker/item-picke
 import { NaturePicker } from '@features/team-builder/modals/nature-picker/nature-picker';
 import { AbilityPicker } from '@features/team-builder/modals/ability-picker/ability-picker';
 import { PokemonPicker } from '@features/team-builder/modals/pokemon-picker/pokemon-picker';
+import { ShowdownExportModal } from '@features/team-builder/modals/showdown-export/showdown-export';
+import { ShowdownImportModal } from '@features/team-builder/modals/showdown-import/showdown-import';
 
-import { emptyEvs, maxIvs } from '@shared/utils/stats.util';
+import { newTeamMember } from '@shared/utils/team-member.util';
 
 import { rxResource } from '@angular/core/rxjs-interop';
 
@@ -48,8 +49,6 @@ import {
   ChangeDetectionStrategy,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-
-const EMPTY_MOVE_SLOTS: ReadonlyArray<MoveRead | null> = [null, null, null, null];
 
 @Component({
   imports: [
@@ -65,6 +64,8 @@ const EMPTY_MOVE_SLOTS: ReadonlyArray<MoveRead | null> = [null, null, null, null
     ItemPicker,
     NaturePicker,
     AbilityPicker,
+    ShowdownImportModal,
+    ShowdownExportModal,
     RouterLink,
   ],
   selector: 'app-builder-tab',
@@ -85,6 +86,8 @@ export class BuilderTab {
   protected readonly itemPickerOpen = signal(false);
   protected readonly naturePickerOpen = signal(false);
   protected readonly abilityPickerOpen = signal(false);
+  protected readonly importOpen = signal(false);
+  protected readonly exportOpen = signal(false);
 
   protected readonly maxTeamNameLength = MAX_TEAM_NAME_LENGTH;
 
@@ -186,6 +189,8 @@ export class BuilderTab {
     return null;
   });
 
+  protected readonly hasMembers = computed(() => this.state.members().some((m) => m !== null));
+
   protected readonly canSave = computed(() => !this.saving() && this.saveBlocker() === null);
 
   constructor() {
@@ -203,38 +208,7 @@ export class BuilderTab {
       return;
     }
 
-    const member: TeamMember = {
-      baseStats: {
-        hp: pokemon.baseHp,
-        attack: pokemon.baseAtk,
-        defense: pokemon.baseDef,
-        specialAttack: pokemon.baseSpAtk,
-        specialDefense: pokemon.baseSpDef,
-        speed: pokemon.baseSpeed,
-      },
-      pokemonId: pokemon.id,
-      name: pokemon.name,
-      spriteDefault: pokemon.spriteDefault,
-      spriteShiny: pokemon.spriteShiny,
-      artwork: pokemon.artworkUrl,
-      artworkShiny: pokemon.artworkShiny,
-      primaryType: pokemon.primaryType,
-      secondaryType: pokemon.secondaryType,
-      species: pokemon.species,
-      availableAbilities: pokemon.abilities,
-      nickname: '',
-      level: LEVEL_MAX,
-      shiny: false,
-      ability: null,
-      nature: null,
-      item: null,
-      teraType: null,
-      evs: emptyEvs(),
-      ivs: maxIvs(),
-      moves: EMPTY_MOVE_SLOTS,
-    };
-
-    this.state.addMember(slot, member);
+    this.state.addMember(slot, newTeamMember(pokemon));
     this.pokemonPickerSlot.set(null);
   }
 
@@ -321,6 +295,10 @@ export class BuilderTab {
 
   protected onAbilityPickerClosed(): void {
     this.abilityPickerOpen.set(false);
+  }
+
+  protected onImported(): void {
+    this.saver.clearOutcome();
   }
 
   protected resetAll(): void {

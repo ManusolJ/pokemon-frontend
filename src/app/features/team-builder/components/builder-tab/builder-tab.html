@@ -44,6 +44,25 @@
       </button>
     </div>
 
+    <button
+      type="button"
+      class="btn btn-ghost"
+      title="Import a team from Pokémon Showdown"
+      (click)="importOpen.set(true)"
+    >
+      <i class="pi pi-file-import text-xs" aria-hidden="true"></i> Import
+    </button>
+
+    <button
+      type="button"
+      class="btn btn-ghost"
+      title="Export this team to Pokémon Showdown"
+      (click)="exportOpen.set(true)"
+      [disabled]="!hasMembers()"
+    >
+      <i class="pi pi-file-export text-xs" aria-hidden="true"></i> Export
+    </button>
+
     <button type="button" class="btn btn-ghost" (click)="resetAll()" [disabled]="!state.isDirty()">
       <i class="pi pi-refresh text-xs" aria-hidden="true"></i>
       {{ state.sourceTeamId() === null ? 'Reset' : 'New team' }}
@@ -222,3 +241,11 @@
   (picked)="onAbilityPicked($event)"
   (closed)="onAbilityPickerClosed()"
 />
+
+<app-showdown-import
+  [open]="importOpen()"
+  (imported)="onImported()"
+  (closed)="importOpen.set(false)"
+/>
+
+<app-showdown-export [open]="exportOpen()" (closed)="exportOpen.set(false)" />
