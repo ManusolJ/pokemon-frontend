@@ -28,6 +28,18 @@ export function describeHttpError(
   return nonBlankText(fieldErrors[0]) ?? nonBlankText(body?.message) ?? fallback;
 }
 
+const MISSING_STATUSES = new Set([403, 404, 410]);
+
+/**
+ * Whether the API said the thing asked for isn't there for this visitor, as opposed to failing to
+ * answer. A page should only ask search engines to drop it in the first case: a timeout or a 5xx
+ * while a crawler renders it would otherwise remove a good page from the index.
+ */
+export function isMissingResource(error: unknown): boolean {
+  const cause = error instanceof Error && error.cause !== undefined ? error.cause : error;
+  return cause instanceof HttpErrorResponse && MISSING_STATUSES.has(cause.status);
+}
+
 /**
  * `value` when it is text with something in it, otherwise `undefined`. Error bodies aren't always
  * the API's shape (a proxy's HTML page, an unparsable response), so their fields are checked

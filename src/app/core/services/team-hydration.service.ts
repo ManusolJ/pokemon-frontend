@@ -150,6 +150,7 @@ export class TeamHydrationService {
       name: team.name,
       isPrivate: asDraft ? true : !team.isPublic,
       strategy: team.strategy ?? '',
+      formatId: team.format?.id ?? null,
       members: this.padToRoster(members),
       sourceId: asDraft ? null : team.id,
       sourceVersion: asDraft ? null : team.version,

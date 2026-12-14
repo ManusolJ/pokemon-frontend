@@ -1,3 +1,4 @@
+import { GAME_FILTER_OPTIONS } from '@shared/constants/game.constants';
 import { urlPage } from '@shared/utils/url-page.util';
 
 import {
@@ -78,6 +79,13 @@ export class PokemonList implements OnInit {
 
   protected readonly fields = computed<FilterField[]>(() => [
     { kind: 'search', key: 'name', label: 'Search', placeholder: 'Search Pokémon' },
+    {
+      kind: 'select',
+      key: 'game',
+      label: 'Game',
+      placeholder: 'Any game',
+      options: GAME_FILTER_OPTIONS,
+    },
     {
       kind: 'chips',
       key: 'typeIds',

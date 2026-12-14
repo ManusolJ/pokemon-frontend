@@ -57,6 +57,30 @@
         }
       </dl>
 
+      @if (championsDifferences().length > 0 || championsChange()?.shortEffect) {
+        <section class="card champions mt-5 p-5" aria-labelledby="champions-heading">
+          <h2 id="champions-heading" class="eyebrow text-content">In Champions</h2>
+          @if (championsDifferences().length > 0) {
+            <dl class="champions__diffs">
+              @for (diff of championsDifferences(); track diff.label) {
+                <div class="champions__diff">
+                  <dt>{{ diff.label }}</dt>
+                  <dd class="tabular">
+                    <span class="text-subtle line-through">{{ diff.before }}</span>
+                    <i class="pi pi-arrow-right text-[0.625rem] text-subtle" aria-hidden="true"></i>
+                    <span class="sr-only">changes to</span>
+                    <strong class="text-content">{{ diff.after }}</strong>
+                  </dd>
+                </div>
+              }
+            </dl>
+          }
+          @if (championsChange()?.shortEffect; as effect) {
+            <p class="mt-3 text-sm leading-6 text-pretty text-muted">{{ effect }}</p>
+          }
+        </section>
+      }
+
       <div class="mt-5 grid grid-cols-1 items-start gap-4 lg:grid-cols-[1.4fr_1fr] lg:gap-6">
         <section class="card p-6" aria-labelledby="effect-heading">
           <h2 id="effect-heading" class="eyebrow mb-3 text-content">Effect</h2>

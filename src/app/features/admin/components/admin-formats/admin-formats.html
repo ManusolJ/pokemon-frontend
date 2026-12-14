@@ -1,0 +1,160 @@
+<section class="flex flex-col gap-6 py-6">
+  <header class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h1 class="page-title">Formats</h1>
+      <p class="mt-1 max-w-160 text-sm text-muted">
+        Formats users can pick for a team. A format is never deleted: once its end date has passed
+        it is shown as Outdated, and teams keep it.
+      </p>
+    </div>
+    <button type="button" class="btn btn-primary" (click)="startCreate()">
+      <i class="pi pi-plus text-xs" aria-hidden="true"></i> New format
+    </button>
+  </header>
+
+  <div aria-live="polite" class="flex flex-col gap-2 empty:hidden">
+    @if (notice(); as message) {
+      <p class="alert alert-success">
+        <i class="pi pi-check-circle" aria-hidden="true"></i>{{ message }}
+      </p>
+    }
+    @if (error(); as message) {
+      <p class="alert alert-danger" role="alert">
+        <i class="pi pi-times-circle" aria-hidden="true"></i>{{ message }}
+      </p>
+    }
+  </div>
+
+  @if (editing() !== null) {
+    <form class="card flex flex-col gap-4 p-5" [formGroup]="form" (ngSubmit)="save()">
+      <h2 class="section-title">{{ editing() === 'new' ? 'New format' : 'Edit format' }}</h2>
+
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div class="field md:col-span-2">
+          <label for="format-name" class="field-label">Name</label>
+          <input
+            id="format-name"
+            class="input"
+            formControlName="name"
+            placeholder="Champions Reg M-D Doubles"
+            [attr.maxlength]="nameMaxLength"
+            [attr.aria-invalid]="form.controls.name.invalid && form.controls.name.touched"
+          />
+          <p class="field-hint">Shown to users exactly as written.</p>
+        </div>
+
+        <div class="field">
+          <label for="format-game" class="field-label">Game</label>
+          <select id="format-game" class="input" formControlName="game">
+            @for (game of games; track game) {
+              <option [value]="game">{{ gameLabel(game) }}</option>
+            }
+          </select>
+          <p class="field-hint">Decides which battle mechanics the builder uses.</p>
+        </div>
+
+        <div class="field">
+          <label for="format-style" class="field-label">Battle style</label>
+          <select id="format-style" class="input" formControlName="battleStyle">
+            @for (style of styles; track style) {
+              <option [value]="style">{{ styleLabel(style) }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="format-starts" class="field-label">Start date</label>
+          <input id="format-starts" type="date" class="input" formControlName="startsOn" />
+          <p class="field-hint">Leave empty if it has already started.</p>
+        </div>
+
+        <div class="field">
+          <label for="format-ends" class="field-label">End date</label>
+          <input id="format-ends" type="date" class="input" formControlName="endsOn" />
+          <p class="field-hint">Leave empty if no end date is announced. Both dates count.</p>
+        </div>
+
+        <div class="field md:col-span-2">
+          <label for="format-showdown" class="field-label">Showdown ID</label>
+          <input
+            id="format-showdown"
+            class="input font-mono"
+            formControlName="showdownId"
+            placeholder="gen9championsvgc2026regmd"
+            [attr.aria-invalid]="form.controls.showdownId.invalid"
+          />
+          <p class="field-hint">
+            Optional. Lowercase letters and digits only. Used for Showdown import and export.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap justify-end gap-2">
+        <button type="button" class="btn btn-ghost" (click)="cancel()">Cancel</button>
+        <button type="submit" class="btn btn-primary" [disabled]="saving()">
+          @if (saving()) {
+            <i class="pi pi-spin pi-spinner" aria-hidden="true"></i> Saving…
+          } @else {
+            Save format
+          }
+        </button>
+      </div>
+    </form>
+  }
+
+  @if (loading() && formats().length === 0) {
+    <div class="py-16 text-center" aria-busy="true">
+      <i class="pi pi-spin pi-spinner text-2xl text-muted" aria-hidden="true"></i>
+      <span class="sr-only">Loading formats</span>
+    </div>
+  } @else if (loadError()) {
+    <p class="alert alert-danger" role="alert">
+      <i class="pi pi-times-circle" aria-hidden="true"></i> Couldn't load the formats.
+    </p>
+  } @else if (formats().length === 0) {
+    <div class="rounded-xl border border-dashed border-line px-4 py-12 text-center">
+      <p class="font-semibold text-content">No formats yet</p>
+      <p class="mt-1 text-sm text-muted">Create the first one with "New format".</p>
+    </div>
+  } @else {
+    <ul class="card format-list">
+      @for (format of formats(); track format.id) {
+        <li class="format-row" [class.is-outdated]="format.status === 'OUTDATED'">
+          <div class="min-w-0 flex-1">
+            <p class="flex flex-wrap items-center gap-2 font-semibold text-content">
+              {{ format.name }}
+              <span
+                class="badge"
+                [class.badge-success]="format.status === 'CURRENT'"
+                [class.badge-info]="format.status === 'UPCOMING'"
+                [class.badge-warning]="format.status === 'OUTDATED'"
+              >
+                {{ statusLabel(format) }}
+              </span>
+            </p>
+            <p class="mt-0.5 text-xs text-muted">
+              {{ gameLabel(format.game) }} · {{ styleLabel(format.battleStyle) }} ·
+              {{ dates(format) }}
+              @if (format.showdownId) {
+                · <span class="font-mono">{{ format.showdownId }}</span>
+              }
+            </p>
+          </div>
+          <div class="flex shrink-0 gap-1">
+            <button type="button" class="btn btn-ghost btn-sm" (click)="startEdit(format)">
+              <i class="pi pi-pencil text-xs" aria-hidden="true"></i> Edit
+            </button>
+            <button
+              type="button"
+              class="btn btn-ghost btn-sm"
+              [disabled]="saving()"
+              (click)="copy(format)"
+            >
+              <i class="pi pi-copy text-xs" aria-hidden="true"></i> Copy
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</section>

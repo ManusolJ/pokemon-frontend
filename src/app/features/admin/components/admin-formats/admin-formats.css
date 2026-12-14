@@ -1,0 +1,20 @@
+.format-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.format-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.875rem 1.25rem;
+}
+
+.format-row + .format-row {
+  border-top: 1px solid var(--color-line);
+}
+
+.format-row.is-outdated {
+  opacity: 0.75;
+}

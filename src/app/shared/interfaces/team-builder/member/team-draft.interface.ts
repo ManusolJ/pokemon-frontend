@@ -5,6 +5,8 @@ export interface TeamDraft {
   readonly isPrivate: boolean;
   /** Markdown write-up of how the team is played; empty when there is none. */
   readonly strategy: string;
+  /** The team's format; `null` for a Free build. */
+  readonly formatId: number | null;
   readonly members: ReadonlyArray<TeamMember | null>;
   readonly sourceId: number | null;
   /** Version of the saved team the draft was loaded from; null for a new or copied draft. */

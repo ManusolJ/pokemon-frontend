@@ -17,6 +17,8 @@ export class AdminLayout {
   protected readonly tabs: readonly NavItem[] = [
     { label: 'Usage', path: 'usage', icon: 'pi-chart-bar' },
     { label: 'Users', path: 'users', icon: 'pi-users' },
+    { label: 'Formats', path: 'formats', icon: 'pi-flag' },
+    { label: 'Champions', path: 'champions', icon: 'pi-star' },
     { label: 'Seed', path: 'seed', icon: 'pi-database' },
     { label: 'Logs', path: 'logs', icon: 'pi-history' },
   ];

@@ -1,3 +1,4 @@
+import { GameFormatSummary } from '@shared/interfaces/pokemon/format/game-format-summary.interface';
 import { UserSummary } from '@shared/interfaces/pokemon/user/user-summary.interface';
 
 export interface TeamSummary {
@@ -5,6 +6,8 @@ export interface TeamSummary {
   name: string;
   slug: string;
   isPublic: boolean;
+  /** `null` for a Free build. */
+  format: GameFormatSummary | null;
   likeCount: number;
   createdAt: string;
   updatedAt: string;

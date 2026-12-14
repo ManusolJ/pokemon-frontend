@@ -6,6 +6,7 @@ import { AbilityRead } from '@shared/interfaces/pokemon/ability/ability-read.int
 import { AbilityFilter } from '@shared/interfaces/pokemon/ability/ability-filter.interface';
 
 import { AbilityService } from '@core/services/ability.service';
+import { GameDataService } from '@core/services/game-data.service';
 
 import { ListShell } from '@shared/components/list-shell/list-shell';
 import { FilterSidebar } from '@shared/components/filter-sidebar/filter-sidebar';
@@ -18,8 +19,8 @@ import {
   DestroyRef,
   ChangeDetectionStrategy,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { catchError, EMPTY, Subject, switchMap, tap } from 'rxjs';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { catchError, EMPTY, map, of, Subject, switchMap, tap } from 'rxjs';
 
 const PAGE_SIZE = 30;
 
@@ -33,6 +34,21 @@ const PAGE_SIZE = 30;
 export class AbilityList implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly abilityService = inject(AbilityService);
+
+  private readonly championsEffects = toSignal(
+    inject(GameDataService)
+      .getChanges('CHAMPIONS')
+      .pipe(
+        map(({ abilities }) => new Map(abilities.map((a) => [a.abilityName, a.shortEffect]))),
+        catchError(() => of(new Map<string, string>())),
+      ),
+    { initialValue: new Map<string, string>() },
+  );
+
+  /** How the ability works in Champions, when Champions changes it. */
+  protected championsEffect(name: string): string | null {
+    return this.championsEffects().get(name) ?? null;
+  }
 
   private readonly pager = urlPage(() => this.load());
   protected readonly page = this.pager.page;

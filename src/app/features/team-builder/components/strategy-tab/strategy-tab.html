@@ -175,5 +175,34 @@
         </span>
       </footer>
     </section>
+
+    <aside class="strategy__aside" aria-label="Team reference">
+      <section class="card" aria-labelledby="strategy-roster-heading">
+        <app-strategy-roster [members]="state.members()" (insert)="insertSnippet($event)" />
+      </section>
+
+      <section class="card" aria-labelledby="strategy-weak-heading">
+        <app-strategy-weak-spots [members]="state.members()" />
+      </section>
+
+      <section class="card" aria-labelledby="strategy-tips-heading">
+        <header class="card-head">
+          <h2 id="strategy-tips-heading" class="card-title">What to cover</h2>
+          @if (isEmpty()) {
+            <button type="button" class="btn btn-ghost btn-sm" (click)="useTemplate()">
+              Use template
+            </button>
+          }
+        </header>
+        <ul class="tips">
+          @for (tip of tips; track tip.title) {
+            <li>
+              <span class="tips__title">{{ tip.title }}</span>
+              <span class="tips__text">{{ tip.text }}</span>
+            </li>
+          }
+        </ul>
+      </section>
+    </aside>
   </div>
 </div>

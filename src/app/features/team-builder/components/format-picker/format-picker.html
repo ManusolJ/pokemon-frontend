@@ -1,0 +1,65 @@
+<button
+  type="button"
+  class="btn btn-ghost format-trigger"
+  [title]="'Format: ' + (selected()?.name ?? 'Free build')"
+  aria-haspopup="menu"
+  [attr.aria-expanded]="open()"
+  (click)="toggle()"
+>
+  <i class="pi pi-flag text-xs" aria-hidden="true"></i>
+  <span class="sr-only">Format:</span>
+  <span class="format-trigger__name truncate">{{ selected()?.name ?? 'Free build' }}</span>
+  @if (selected()?.status === 'OUTDATED') {
+    <span class="badge badge-warning">Outdated</span>
+  }
+  <i class="pi pi-chevron-down text-[0.625rem]" aria-hidden="true"></i>
+</button>
+
+@if (open()) {
+  <div class="format-menu" role="menu" aria-label="Format">
+    <button
+      type="button"
+      role="menuitemradio"
+      class="format-option"
+      [attr.aria-checked]="formatId() === null"
+      (click)="choose(null)"
+    >
+      <span class="format-option__name">Free build</span>
+      <span class="format-option__meta">No rules</span>
+    </button>
+
+    @for (group of groups(); track group.game) {
+      <p class="format-menu__group" role="presentation">{{ group.label }}</p>
+      @for (format of group.formats; track format.id) {
+        <button
+          type="button"
+          role="menuitemradio"
+          class="format-option"
+          [attr.aria-checked]="formatId() === format.id"
+          (click)="choose(format.id)"
+        >
+          <span class="format-option__name">{{ format.name }}</span>
+          <span class="format-option__meta">
+            {{ styleLabel(format.battleStyle) }}
+            @if (format.status === 'UPCOMING') {
+              <span class="badge badge-info">Upcoming</span>
+            } @else if (format.status === 'OUTDATED') {
+              <span class="badge badge-warning">Outdated</span>
+            }
+          </span>
+        </button>
+      }
+    }
+
+    @if (loadFailed()) {
+      <p class="format-menu__note" role="presentation">Couldn't load the formats.</p>
+    }
+
+    @if (olderCount() > 0) {
+      <label class="format-menu__older">
+        <input type="checkbox" [checked]="showOlder()" (change)="showOlder.set(!showOlder())" />
+        Show older formats ({{ olderCount() }})
+      </label>
+    }
+  </div>
+}

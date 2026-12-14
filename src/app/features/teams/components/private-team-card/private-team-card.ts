@@ -1,3 +1,4 @@
+import { FormatBadge } from '@features/teams/components/format-badge/format-badge';
 import { TeamSummary } from '@shared/interfaces/pokemon/team/team-summary.interface';
 import { PrivateTeamCardAction } from '@shared/interfaces/ui/team/private-team-card-action.interface';
 import { PrivateTeamCardActionEvent } from '@shared/interfaces/ui/team/private-team-card-action-event.interface';
@@ -17,7 +18,7 @@ const PUBLISH_LABEL = 'Publish';
 const UNPUBLISH_LABEL = 'Make private';
 
 @Component({
-  imports: [RouterLink, TeamSpriteRow, VisibilityBadge],
+  imports: [FormatBadge, RouterLink, TeamSpriteRow, VisibilityBadge],
   selector: 'app-private-team-card',
   styleUrl: './private-team-card.css',
   templateUrl: './private-team-card.html',

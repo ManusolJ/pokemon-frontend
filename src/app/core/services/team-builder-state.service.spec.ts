@@ -17,6 +17,7 @@ describe('TeamBuilderStateService', () => {
     name: 'Kanto',
     isPrivate: false,
     strategy: '',
+    formatId: null,
     members: [null, null, null, null, null, null],
     sourceId,
     sourceVersion,
@@ -158,6 +159,29 @@ describe('TeamBuilderStateService', () => {
       TestBed.configureTestingModule({ providers: [TeamBuilderStateService] });
 
       expect(service().hasUnsavedChanges()).toBe(true);
+    });
+  });
+
+  describe('format', () => {
+    it('comes from the loaded team, survives a reload and is cleared by a reset', () => {
+      service().loadFromTeam({ ...draftOf(7, 2), formatId: 3 });
+      expect(service().formatId()).toBe(3);
+
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({ providers: [TeamBuilderStateService] });
+      expect(service().formatId()).toBe(3);
+
+      service().reset();
+      expect(service().formatId()).toBeNull();
+    });
+
+    it('counts choosing a format as an edit', () => {
+      const state = service();
+      state.loadFromTeam(draftOf(7, 2));
+      state.setFormat(4);
+
+      expect(state.isDirty()).toBe(true);
+      expect(state.formatId()).toBe(4);
     });
   });
 

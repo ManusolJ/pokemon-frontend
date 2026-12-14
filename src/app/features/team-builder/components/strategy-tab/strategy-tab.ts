@@ -1,6 +1,7 @@
 import { TEAMS_MY_PATH, MAX_STRATEGY_LENGTH } from '@shared/constants/teams.constants';
 import {
   insertLink,
+  insertText,
   TextEdit,
   toggleLinePrefix,
   wrapSelection,
@@ -12,6 +13,11 @@ import { TeamBuilderStateService } from '@core/services/team-builder-state.servi
 
 import { Markdown } from '@shared/components/markdown/markdown';
 import { BuilderToolbar } from '@features/team-builder/components/builder-toolbar/builder-toolbar';
+import {
+  StrategyRoster,
+  StrategySnippet,
+} from '@features/team-builder/components/strategy-roster/strategy-roster';
+import { StrategyWeakSpots } from '@features/team-builder/components/strategy-weak-spots/strategy-weak-spots';
 
 import { DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -41,11 +47,19 @@ const TEMPLATE_HEADINGS = [
 /** Each heading gets an empty line to write on, with a blank line either side. */
 const TEMPLATE = TEMPLATE_HEADINGS.map((heading) => `## ${heading}\n\n`).join('\n\n');
 
+const TIPS = [
+  { title: 'Game plan', text: 'How the team wins, and its mode: Trick Room, Tailwind, weather…' },
+  { title: 'Leads', text: 'Your usual openers, and what you lead into specific teams.' },
+  { title: 'Threats', text: 'What beats you and how you play around it.' },
+  { title: 'Sets', text: 'Why each item and spread: speed benchmarks, the hits it survives.' },
+  { title: 'Replays', text: 'Links to Showdown replays or videos of the team in action.' },
+] as const;
+
 /** Where the cursor lands after inserting the template: the writing line under the first heading. */
 const TEMPLATE_CURSOR = `## ${TEMPLATE_HEADINGS[0]}\n\n`.length;
 
 @Component({
-  imports: [BuilderToolbar, Markdown, RouterLink, DecimalPipe],
+  imports: [BuilderToolbar, Markdown, RouterLink, DecimalPipe, StrategyRoster, StrategyWeakSpots],
   selector: 'app-strategy-tab',
   styleUrl: './strategy-tab.css',
   templateUrl: './strategy-tab.html',
@@ -62,6 +76,7 @@ export class StrategyTab {
   protected readonly mode = signal<EditorMode>('write');
 
   protected readonly maxLength = MAX_STRATEGY_LENGTH;
+  protected readonly tips = TIPS;
   protected readonly teamsMyPath = TEAMS_MY_PATH;
 
   protected readonly isAuthenticated = this.authService.isAuthenticated;
@@ -106,6 +121,19 @@ export class StrategyTab {
 
     const { value, selectionStart: start, selectionEnd: end } = textarea;
     this.apply(textarea, editFor(kind, value, start, end));
+  }
+
+  /** Quotes the team from the side panel, switching back to writing if the preview is open. */
+  protected insertSnippet({ text, block }: StrategySnippet): void {
+    this.mode.set('write');
+    queueMicrotask(() => {
+      const textarea = this.editor()?.nativeElement;
+      if (!textarea) {
+        return;
+      }
+      const { value, selectionStart: start, selectionEnd: end } = textarea;
+      this.apply(textarea, insertText(value, start, end, text, { block }));
+    });
   }
 
   protected onKeydown(event: KeyboardEvent): void {

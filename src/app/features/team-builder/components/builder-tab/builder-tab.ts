@@ -21,6 +21,7 @@ import { RoleSpread } from '@features/team-builder/components/role-spread/role-s
 import { TeamCoverage } from '@features/team-builder/components/team-coverage/team-coverage';
 import { MatchupLedger } from '@features/team-builder/components/matchup-ledger/matchup-ledger';
 import { BuilderToolbar } from '@features/team-builder/components/builder-toolbar/builder-toolbar';
+import { FormatPicker } from '@features/team-builder/components/format-picker/format-picker';
 import { StatSpread } from '@features/team-builder/components/stat-spread/stat-spread';
 import { SelectedPokemon } from '@features/team-builder/components/selected-pokemon/selected-pokemon';
 
@@ -48,6 +49,7 @@ import { RouterLink } from '@angular/router';
 
 @Component({
   imports: [
+    FormatPicker,
     RoleSpread,
     BuilderToolbar,
     TeamGrid,

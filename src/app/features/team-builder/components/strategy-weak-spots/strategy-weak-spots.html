@@ -1,0 +1,36 @@
+<header class="card-head">
+  <h2 id="strategy-weak-heading" class="card-title">Weak spots</h2>
+  <a routerLink="/team-builder/analysis" class="btn btn-ghost btn-sm">
+    Analysis <i class="pi pi-arrow-right text-xs" aria-hidden="true"></i>
+  </a>
+</header>
+
+<div class="px-4 py-3 text-sm">
+  @if (failed()) {
+    <p class="text-subtle">Couldn't load the type chart.</p>
+  } @else if (loading()) {
+    <p class="text-subtle">Checking type matchups…</p>
+  } @else if (memberCount() < 2) {
+    <p class="text-subtle">Add a few Pokémon to see which types the team struggles with.</p>
+  } @else if (spots().length === 0) {
+    <p class="text-muted">
+      <i class="pi pi-check-circle text-success" aria-hidden="true"></i>
+      No type hits more of your team than it resists.
+    </p>
+  } @else {
+    <p class="mb-2.5 text-xs text-muted">
+      Worth covering under <strong class="font-semibold">Threats &amp; matchups</strong>:
+    </p>
+    <ul class="spots">
+      @for (spot of spots(); track spot.type.id) {
+        <li class="spot">
+          <app-type-badge [name]="spot.type.name" size="sm" />
+          <span class="tabular text-xs text-muted">
+            <strong class="text-danger">{{ spot.weak }} weak</strong>
+            · {{ spot.covered === 0 ? 'nothing resists' : spot.covered + ' resist or immune' }}
+          </span>
+        </li>
+      }
+    </ul>
+  }
+</div>

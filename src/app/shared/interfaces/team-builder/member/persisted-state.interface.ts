@@ -5,6 +5,8 @@ export interface PersistedState {
   readonly isPrivate: boolean;
   /** Absent in drafts persisted before teams had one. */
   readonly strategy?: string;
+  /** Absent in drafts persisted before teams had one. */
+  readonly formatId?: number | null;
   readonly activeIndex: number | null;
   readonly members: ReadonlyArray<TeamMember | null>;
   readonly sourceTeamId: number | null;

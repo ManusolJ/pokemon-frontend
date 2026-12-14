@@ -3,7 +3,10 @@
   [class.is-empty]="isEmpty()"
 >
   <div class="flex min-w-0 flex-col gap-1.5">
-    <app-visibility-badge [isPublic]="isPublic()" />
+    <div class="flex flex-wrap items-center gap-2">
+      <app-visibility-badge [isPublic]="isPublic()" />
+      <app-format-badge [format]="team().format" />
+    </div>
     <h3 class="truncate text-lg font-bold tracking-tight text-content">
       <a [routerLink]="[teamsMyPath, team().id]" class="card-link">{{ team().name }}</a>
     </h3>

@@ -29,6 +29,20 @@ export const ADMIN_ROUTES: Routes = [
           import('@features/admin/components/user-edit/user-edit').then((mod) => mod.UserEdit),
       },
       {
+        path: 'formats',
+        loadComponent: () =>
+          import('@features/admin/components/admin-formats/admin-formats').then(
+            (mod) => mod.AdminFormats,
+          ),
+      },
+      {
+        path: 'champions',
+        loadComponent: () =>
+          import('@features/admin/components/admin-game-data/admin-game-data').then(
+            (mod) => mod.AdminGameData,
+          ),
+      },
+      {
         path: 'seed',
         loadComponent: () =>
           import('@features/admin/components/admin-seed/admin-seed').then((mod) => mod.AdminSeed),

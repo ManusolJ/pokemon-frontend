@@ -106,6 +106,7 @@ export class ShowdownImportService {
             name: (paste.teamName ?? '').slice(0, MAX_TEAM_NAME_LENGTH),
             isPrivate: true,
             strategy: '',
+            formatId: null,
             members: slots,
             sourceId: null,
             sourceVersion: null,

@@ -147,3 +147,16 @@
     grid-template-columns: 22rem minmax(0, 1fr) 32rem;
   }
 }
+
+/* Between the one-line toolbar breakpoint and wide screens, secondary actions show only their
+   icon (they keep their title) so the team name keeps its room. */
+@media (width >= 64rem) and (width < 90rem) {
+  .action-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

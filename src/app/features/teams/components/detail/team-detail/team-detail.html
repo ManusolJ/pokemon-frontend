@@ -32,9 +32,12 @@
     <header class="hero card overflow-hidden p-5 sm:p-7">
       <div class="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_auto]">
         <div class="min-w-0">
-          @if (mode === 'own') {
-            <app-visibility-badge [isPublic]="isPublic()" />
-          }
+          <div class="flex flex-wrap items-center gap-2">
+            @if (mode === 'own') {
+              <app-visibility-badge [isPublic]="isPublic()" />
+            }
+            <app-format-badge [format]="currentTeam.format" />
+          </div>
           <h1 class="mt-2 text-3xl font-bold tracking-tight text-content sm:text-4xl">
             {{ currentTeam.name }}
           </h1>

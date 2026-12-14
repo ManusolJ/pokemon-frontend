@@ -1,3 +1,4 @@
+import { FormatBadge } from '@features/teams/components/format-badge/format-badge';
 import {
   TEAMS_MY_PATH,
   TEAMS_SHARED_PATH,
@@ -18,7 +19,7 @@ import { Markdown } from '@shared/components/markdown/markdown';
 import { TypeBadge } from '@shared/components/type-badge/type-badge';
 
 import { copyToClipboard, shareLinkUrl } from '@shared/utils/share.util';
-import { describeHttpError } from '@shared/utils/http-error.util';
+import { describeHttpError, isMissingResource } from '@shared/utils/http-error.util';
 import { formatRelativeDate } from '@shared/utils/format-date.util';
 import { displayName } from '@shared/utils/display-name.util';
 import { markdownToPlainText } from '@shared/utils/markdown.util';
@@ -62,6 +63,7 @@ export type TeamDetailMode = 'public' | 'own' | 'shared';
 
 @Component({
   imports: [
+    FormatBadge,
     Modal,
     Markdown,
     TypeBadge,
@@ -152,7 +154,7 @@ export class TeamDetail {
 
     effect(() => {
       if (this.error()) {
-        this.seo.setNoindex(true);
+        this.seo.setNoindex(isMissingResource(this.teamResource.error()));
         return;
       }
       const team = this.team();

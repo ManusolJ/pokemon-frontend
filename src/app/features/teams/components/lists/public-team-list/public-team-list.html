@@ -24,6 +24,31 @@
       />
     </label>
 
+    <label class="shrink-0">
+      <span class="sr-only">Format</span>
+      <select #formatSelect class="input" (change)="setFormat(formatSelect.value)">
+        <option value="" [selected]="formatId() === null">All formats</option>
+        @if (currentFormats().length > 0) {
+          <optgroup label="Current and upcoming">
+            @for (format of currentFormats(); track format.id) {
+              <option [value]="format.id" [selected]="formatId() === format.id">
+                {{ format.name }}
+              </option>
+            }
+          </optgroup>
+        }
+        @if (outdatedFormats().length > 0) {
+          <optgroup label="Outdated">
+            @for (format of outdatedFormats(); track format.id) {
+              <option [value]="format.id" [selected]="formatId() === format.id">
+                {{ format.name }}
+              </option>
+            }
+          </optgroup>
+        }
+      </select>
+    </label>
+
     <div class="segmented" role="group" aria-label="Sort by">
       @for (sort of sorts; track sort.id) {
         <button

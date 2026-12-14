@@ -1,3 +1,4 @@
+import { FormatBadge } from '@features/teams/components/format-badge/format-badge';
 import { TeamSummary } from '@shared/interfaces/pokemon/team/team-summary.interface';
 import { TeamLikeToggleEvent } from '@shared/interfaces/ui/team/team-like-toggle-event.interface';
 
@@ -12,7 +13,7 @@ import { RouterLink } from '@angular/router';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 
 @Component({
-  imports: [LikeButton, TeamSpriteRow, RouterLink],
+  imports: [FormatBadge, LikeButton, TeamSpriteRow, RouterLink],
   selector: 'app-team-card',
   styleUrl: './team-card.css',
   templateUrl: './team-card.html',

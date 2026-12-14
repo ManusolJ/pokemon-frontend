@@ -6,6 +6,7 @@ import { TeamLikeToggleEvent } from '@shared/interfaces/ui/team/team-like-toggle
 import { AuthService } from '@core/services/auth.service';
 import { TeamService } from '@core/services/team.service';
 import { TeamLikeService } from '@core/services/team-like.service';
+import { FormatService } from '@core/services/format.service';
 
 import { ListShell } from '@shared/components/list-shell/list-shell';
 
@@ -16,8 +17,8 @@ import { keepWhileLoading } from '@shared/utils/keep-while-loading.util';
 
 import { TeamCard } from '@features/teams/components/team-card/team-card';
 
-import { map, tap } from 'rxjs';
-import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { catchError, map, of, tap } from 'rxjs';
+import { rxResource, takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
   Component,
   DestroyRef,
@@ -67,6 +68,20 @@ export class PublicTeamList {
   protected readonly likeDisabled = computed(() => !this.authService.isAuthenticated());
 
   protected readonly sortId = signal<string>(DEFAULT_SORT_ID);
+  protected readonly formatId = signal<number | null>(null);
+
+  private readonly formats = toSignal(
+    inject(FormatService)
+      .getAllFormats()
+      .pipe(catchError(() => of([]))),
+    { initialValue: [] },
+  );
+  protected readonly currentFormats = computed(() =>
+    this.formats().filter((format) => format.status !== 'OUTDATED'),
+  );
+  protected readonly outdatedFormats = computed(() =>
+    this.formats().filter((format) => format.status === 'OUTDATED'),
+  );
   protected readonly currentSort = computed<TeamSortOption<PublicSortField>>(
     () => this.sorts.find((option) => option.id === this.sortId()) ?? this.sorts[0],
   );
@@ -74,11 +89,16 @@ export class PublicTeamList {
   protected readonly totalPages = computed(() => Math.ceil(this.total() / PAGE_SIZE));
 
   private readonly teamResource = rxResource({
-    params: () => ({ page: this.page(), query: this.debouncedQuery(), sort: this.currentSort() }),
+    params: () => ({
+      page: this.page(),
+      query: this.debouncedQuery(),
+      sort: this.currentSort(),
+      formatId: this.formatId(),
+    }),
     stream: ({ params }) => {
       return this.teamService
         .getPublicTeamPageWithFilter(
-          { isPublic: true, name: params.query },
+          { isPublic: true, name: params.query, formatId: params.formatId ?? undefined },
           {
             page: params.page,
             size: PAGE_SIZE,
@@ -100,6 +120,11 @@ export class PublicTeamList {
 
   protected onSearch(value: string): void {
     this.searchText.set(value);
+  }
+
+  protected setFormat(value: string): void {
+    this.formatId.set(value === '' ? null : Number(value));
+    this.pager.set(0);
   }
 
   protected setSort(id: string): void {

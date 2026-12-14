@@ -1,7 +1,10 @@
 <article class="card card-interactive team-card flex h-full flex-col gap-4 p-5">
   <div class="flex items-start gap-3">
     <div class="min-w-0 flex-1">
-      <p class="mb-1 text-xs text-subtle">{{ createdLabel() }}</p>
+      <p class="mb-1 flex flex-wrap items-center gap-2 text-xs text-subtle">
+        {{ createdLabel() }}
+        <app-format-badge [format]="team().format" />
+      </p>
       <h3 class="truncate text-lg font-bold tracking-tight text-content">
         <a [routerLink]="[teamsSharedPath, team().id]" class="card-link">{{ team().name }}</a>
       </h3>

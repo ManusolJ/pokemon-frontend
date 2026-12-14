@@ -20,6 +20,7 @@ import { NameNormalizerPipe } from '@shared/pipes/name-normalizer.pipe';
 
 import { getTypeColor } from '@shared/utils/get-type-color.util';
 import { isLegacyId } from '@shared/utils/legacy-id.util';
+import { isMissingResource } from '@shared/utils/http-error.util';
 
 import { SeoService } from '@core/seo/seo.service';
 import { describePokemon, POKEMON_PAGE_PATH, pokemonTitle } from '@core/seo/seo-text';
@@ -282,7 +283,7 @@ export class PokemonDetail {
 
     effect(() => {
       if (this.error()) {
-        this.seo.setNoindex(true);
+        this.seo.setNoindex(isMissingResource(this.pokemonResource.error()));
         return;
       }
       const pokemon = this.pokemon();

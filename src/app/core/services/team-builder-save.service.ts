@@ -102,6 +102,7 @@ export class TeamBuilderSaveService {
       name: this.state.teamName().trim(),
       isPublic: !this.state.isPrivate(),
       strategy: this.state.strategy().trim(),
+      formatId: this.state.formatId(),
       pokemon: this.state
         .members()
         .filter((m): m is TeamMember => m !== null)

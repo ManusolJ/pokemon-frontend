@@ -56,3 +56,31 @@ export function insertLink(value: string, start: number, end: number): TextEdit 
     selectionEnd: urlStart + url.length,
   };
 }
+
+/**
+ * Inserts `text` over the selection and puts the cursor after it. A block is kept apart from the
+ * text around it by blank lines, so Markdown reads it as its own paragraph.
+ */
+export function insertText(
+  value: string,
+  start: number,
+  end: number,
+  text: string,
+  { block = false } = {},
+): TextEdit {
+  if (!block) {
+    const caret = start + text.length;
+    return { from: start, to: end, text, selectionStart: caret, selectionEnd: caret };
+  }
+
+  const before = value.slice(0, start);
+  const after = value.slice(end);
+  const lead =
+    before === '' || before.endsWith('\n\n') ? '' : before.endsWith('\n') ? '\n' : '\n\n';
+  const trail = after.startsWith('\n\n') ? '' : after.startsWith('\n') ? '\n' : '\n\n';
+  const inserted = lead + text + trail;
+  // At the end of the text the cursor moves on to a fresh paragraph; elsewhere it stays at the
+  // end of the block, so typing can't run into the paragraph that follows.
+  const caret = start + (after === '' ? inserted.length : lead.length + text.length);
+  return { from: start, to: end, text: inserted, selectionStart: caret, selectionEnd: caret };
+}

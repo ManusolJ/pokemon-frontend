@@ -1,0 +1,243 @@
+<section class="flex flex-col gap-6 py-6">
+  <header>
+    <h1 class="page-title">Champions data</h1>
+    <p class="mt-1 max-w-160 text-sm text-muted">
+      The roster and learnsets come from PokeAPI when you run the import on the Seed page. The move
+      and ability changes below aren't in PokeAPI and are kept here by hand. Champions also caps
+      every move at {{ maxPp }} PP; that rule needs no rows.
+    </p>
+  </header>
+
+  <section class="card p-5" aria-labelledby="import-heading">
+    <h2 id="import-heading" class="section-title">From the last import</h2>
+    @if (summaryError()) {
+      <p class="mt-2 text-sm text-danger">Couldn't load the import summary.</p>
+    } @else if (summary(); as data) {
+      <dl class="mt-3 flex flex-wrap gap-x-10 gap-y-3">
+        <div>
+          <dt class="eyebrow">Pokémon species</dt>
+          <dd class="tabular text-2xl font-bold text-content">{{ data.species | number }}</dd>
+        </div>
+        <div>
+          <dt class="eyebrow">Learnset entries</dt>
+          <dd class="tabular text-2xl font-bold text-content">{{ data.learnsetRows | number }}</dd>
+        </div>
+      </dl>
+      @if (data.species === 0) {
+        <p class="alert alert-info mt-4">
+          <i class="pi pi-info-circle" aria-hidden="true"></i>
+          No Champions data yet. Run the import from the Seed page.
+        </p>
+      } @else if (data.speciesWithoutMoves.length > 0) {
+        <p class="mt-4 text-sm text-muted">
+          PokeAPI has no Champions moves yet for {{ data.speciesWithoutMoves.length }} species.
+          Until it does, the builder uses their moves from every game:
+        </p>
+        <p class="mt-1 text-sm text-content">
+          @for (name of data.speciesWithoutMoves; track name; let last = $last) {
+            {{ name | nameNormalizer }}{{ last ? '' : ', ' }}
+          }
+        </p>
+      }
+    }
+  </section>
+
+  <div aria-live="polite" class="flex flex-col gap-2 empty:hidden">
+    @if (notice(); as message) {
+      <p class="alert alert-success">
+        <i class="pi pi-check-circle" aria-hidden="true"></i>{{ message }}
+      </p>
+    }
+    @if (error(); as message) {
+      <p class="alert alert-danger" role="alert">
+        <i class="pi pi-times-circle" aria-hidden="true"></i>{{ message }}
+      </p>
+    }
+  </div>
+
+  @if (changesError()) {
+    <p class="alert alert-danger" role="alert">
+      <i class="pi pi-times-circle" aria-hidden="true"></i> Couldn't load the Champions changes.
+    </p>
+  }
+
+  <section class="card" aria-labelledby="moves-heading">
+    <header class="card-head">
+      <h2 id="moves-heading" class="card-title">Move changes ({{ moves().length }})</h2>
+      <button type="button" class="btn btn-ghost btn-sm" (click)="editMove(null)">
+        <i class="pi pi-plus text-xs" aria-hidden="true"></i> Add
+      </button>
+    </header>
+
+    @if (editingMove() !== null) {
+      <form class="editor" [formGroup]="moveForm" (ngSubmit)="saveMove()">
+        <p class="text-xs text-muted">Leave a field empty when Champions doesn't change it.</p>
+        <div class="editor__grid">
+          <div class="field">
+            <label for="move-name" class="field-label">Move (PokeAPI name)</label>
+            <input
+              id="move-name"
+              class="input font-mono"
+              formControlName="moveName"
+              placeholder="rock-slide"
+              [readonly]="editingMove() !== ''"
+            />
+          </div>
+          <div class="field">
+            <label for="move-power" class="field-label">Power</label>
+            <input id="move-power" type="number" class="input" formControlName="power" />
+          </div>
+          <div class="field">
+            <label for="move-accuracy" class="field-label">Accuracy (%)</label>
+            <input id="move-accuracy" type="number" class="input" formControlName="accuracy" />
+          </div>
+          <div class="field">
+            <label for="move-pp" class="field-label">PP</label>
+            <input id="move-pp" type="number" class="input" formControlName="pp" />
+          </div>
+          <div class="field">
+            <label for="move-chance" class="field-label">Effect chance (%)</label>
+            <input id="move-chance" type="number" class="input" formControlName="effectChance" />
+          </div>
+          <div class="field">
+            <label for="move-type" class="field-label">Type</label>
+            <input id="move-type" class="input" formControlName="typeName" placeholder="grass" />
+          </div>
+          <div class="field editor__wide">
+            <label for="move-effect" class="field-label">Effect in Champions</label>
+            <textarea
+              id="move-effect"
+              rows="2"
+              class="input"
+              formControlName="shortEffect"
+            ></textarea>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" class="btn btn-ghost" (click)="cancel()">Cancel</button>
+          <button type="submit" class="btn btn-primary" [disabled]="busy()">Save</button>
+        </div>
+      </form>
+    }
+
+    <div class="table-wrap">
+      <table class="changes">
+        <thead>
+          <tr>
+            <th scope="col">Move</th>
+            <th scope="col">Power</th>
+            <th scope="col">Accuracy</th>
+            <th scope="col">PP</th>
+            <th scope="col">Effect</th>
+            <th scope="col">Type</th>
+            <th scope="col">Description</th>
+            <th scope="col"><span class="sr-only">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (change of moves(); track change.moveName) {
+            <tr>
+              <th scope="row">{{ change.moveName | nameNormalizer }}</th>
+              <td class="tabular">{{ change.power ?? '' }}</td>
+              <td class="tabular">{{ change.accuracy != null ? change.accuracy + '%' : '' }}</td>
+              <td class="tabular">{{ change.pp ?? '' }}</td>
+              <td class="tabular">
+                {{ change.effectChance != null ? change.effectChance + '%' : '' }}
+              </td>
+              <td>{{ change.typeName ?? '' | nameNormalizer }}</td>
+              <td class="changes__text">{{ change.shortEffect ?? '' }}</td>
+              <td class="changes__actions">
+                <button
+                  type="button"
+                  class="icon-btn icon-btn-sm"
+                  [attr.aria-label]="'Edit ' + change.moveName"
+                  (click)="editMove(change)"
+                >
+                  <i class="pi pi-pencil text-xs" aria-hidden="true"></i>
+                </button>
+                <button
+                  type="button"
+                  class="icon-btn icon-btn-sm icon-btn-danger"
+                  [attr.aria-label]="'Remove ' + change.moveName"
+                  [disabled]="busy()"
+                  (click)="removeMove(change.moveName)"
+                >
+                  <i class="pi pi-trash text-xs" aria-hidden="true"></i>
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="abilities-heading">
+    <header class="card-head">
+      <h2 id="abilities-heading" class="card-title">Ability changes ({{ abilities().length }})</h2>
+      <button type="button" class="btn btn-ghost btn-sm" (click)="editAbility(null)">
+        <i class="pi pi-plus text-xs" aria-hidden="true"></i> Add
+      </button>
+    </header>
+
+    @if (editingAbility() !== null) {
+      <form class="editor" [formGroup]="abilityForm" (ngSubmit)="saveAbility()">
+        <div class="editor__grid">
+          <div class="field">
+            <label for="ability-name" class="field-label">Ability (PokeAPI name)</label>
+            <input
+              id="ability-name"
+              class="input font-mono"
+              formControlName="abilityName"
+              placeholder="toxic-boost"
+              [readonly]="editingAbility() !== ''"
+            />
+          </div>
+          <div class="field editor__wide">
+            <label for="ability-effect" class="field-label">How it works in Champions</label>
+            <textarea
+              id="ability-effect"
+              rows="2"
+              class="input"
+              formControlName="shortEffect"
+            ></textarea>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" class="btn btn-ghost" (click)="cancel()">Cancel</button>
+          <button type="submit" class="btn btn-primary" [disabled]="busy()">Save</button>
+        </div>
+      </form>
+    }
+
+    <ul class="abilities">
+      @for (change of abilities(); track change.abilityName) {
+        <li>
+          <div class="min-w-0 flex-1">
+            <p class="font-semibold text-content">{{ change.abilityName | nameNormalizer }}</p>
+            <p class="mt-0.5 text-sm text-muted">{{ change.shortEffect }}</p>
+          </div>
+          <div class="changes__actions">
+            <button
+              type="button"
+              class="icon-btn icon-btn-sm"
+              [attr.aria-label]="'Edit ' + change.abilityName"
+              (click)="editAbility(change)"
+            >
+              <i class="pi pi-pencil text-xs" aria-hidden="true"></i>
+            </button>
+            <button
+              type="button"
+              class="icon-btn icon-btn-sm icon-btn-danger"
+              [attr.aria-label]="'Remove ' + change.abilityName"
+              [disabled]="busy()"
+              (click)="removeAbility(change.abilityName)"
+            >
+              <i class="pi pi-trash text-xs" aria-hidden="true"></i>
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+  </section>
+</section>

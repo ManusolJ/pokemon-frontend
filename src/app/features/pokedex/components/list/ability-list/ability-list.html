@@ -16,6 +16,11 @@
         <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-muted">
           {{ ability.shortEffect || ability.effect || ability.flavorText }}
         </p>
+        @if (championsEffect(ability.name); as effect) {
+          <p class="champions-note">
+            <span class="font-semibold text-content">Champions:</span> {{ effect }}
+          </p>
+        }
       </article>
     }
   </div>

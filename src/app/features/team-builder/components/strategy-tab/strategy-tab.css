@@ -21,17 +21,81 @@
 
 .strategy__body {
   flex: 1 0 auto;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
   padding-block: 1.5rem;
 }
 
 .strategy__card {
   display: flex;
   flex-direction: column;
-  width: 100%;
-  max-width: 56rem;
-  margin-inline: auto;
   min-height: 32rem;
+}
+
+.strategy__aside {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  min-width: 0;
+}
+
+@media (width >= 48rem) and (width < 64rem) {
+  .strategy__aside {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .strategy__aside > :first-child {
+    grid-row: span 2;
+  }
+}
+
+@media (width >= 64rem) {
+  .strategy__body {
+    grid-template-columns: minmax(0, 1fr) 21rem;
+  }
+
+  /* The editor keeps its height and the reference scrolls with it while you write. */
+  .strategy__card {
+    position: sticky;
+    top: 1.5rem;
+    height: calc(100dvh - 12rem);
+    min-height: 32rem;
+  }
+}
+
+@media (width >= 100rem) {
+  .strategy__body {
+    grid-template-columns: minmax(0, 1fr) 24rem;
+  }
+}
+
+.tips {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  padding: 0.75rem 1rem 1rem;
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+}
+
+.tips li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding-left: 0.625rem;
+  border-left: 2px solid var(--color-highlight-soft);
+}
+
+.tips__title {
+  font-weight: 600;
+  color: var(--color-content);
+}
+
+.tips__text {
+  color: var(--color-muted);
 }
 
 .strategy__tools {
@@ -58,9 +122,9 @@
 .strategy__editor {
   flex: 1;
   width: 100%;
-  min-height: 24rem;
+  min-height: 20rem;
   padding: 1rem;
-  resize: vertical;
+  resize: none;
   border: 0;
   background: transparent;
   color: var(--color-content);
@@ -84,6 +148,8 @@
 
 .strategy__preview {
   flex: 1;
+  min-height: 0;
+  overflow-y: auto;
   padding: 1rem 1.25rem;
 }
 

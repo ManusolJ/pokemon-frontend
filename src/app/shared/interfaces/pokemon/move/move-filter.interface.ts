@@ -1,3 +1,5 @@
+import { Game } from '@shared/interfaces/pokemon/format/game.interface';
+
 import { MoveCategoryKey } from '@shared/interfaces/ui/move-detail/move-category-key.interface';
 
 export interface MoveFilter {
@@ -14,4 +16,6 @@ export interface MoveFilter {
   maxPower?: number;
   minAccuracy?: number;
   maxAccuracy?: number;
+  /** Only entries available in this game. */
+  game?: Game;
 }

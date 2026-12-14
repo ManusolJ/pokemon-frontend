@@ -1,4 +1,4 @@
-import { insertLink, toggleLinePrefix, wrapSelection } from './text-edit.util';
+import { insertLink, insertText, toggleLinePrefix, wrapSelection } from './text-edit.util';
 
 function apply(value: string, edit: ReturnType<typeof wrapSelection>) {
   const next = value.slice(0, edit.from) + edit.text + value.slice(edit.to);
@@ -49,5 +49,40 @@ describe('insertLink', () => {
       next: 'See the [replay](https://)',
       selected: 'https://',
     });
+  });
+});
+
+describe('insertText', () => {
+  const caretAfter = (value: string, edit: ReturnType<typeof insertText>) => {
+    const next = value.slice(0, edit.from) + edit.text + value.slice(edit.to);
+    return {
+      next,
+      caret: edit.selectionStart,
+      collapsed: edit.selectionStart === edit.selectionEnd,
+    };
+  };
+
+  it('puts inline text at the cursor and the cursor after it', () => {
+    const value = 'Lead  first.';
+    expect(caretAfter(value, insertText(value, 5, 5, '**Incineroar**'))).toEqual({
+      next: 'Lead **Incineroar** first.',
+      caret: 19,
+      collapsed: true,
+    });
+  });
+
+  it('keeps a block apart from the text around it with blank lines', () => {
+    const value = 'Intro.\nOutro.';
+    const { next, caret } = caretAfter(value, insertText(value, 6, 6, '**Set**', { block: true }));
+    expect(next).toBe('Intro.\n\n**Set**\n\nOutro.');
+    expect(next.slice(0, caret)).toBe('Intro.\n\n**Set**');
+  });
+
+  it('adds no extra blank lines where they already are', () => {
+    const value = '## Sets\n\n';
+    const edit = insertText(value, value.length, value.length, '**Set**', { block: true });
+    const { next, caret } = caretAfter(value, edit);
+    expect(next).toBe('## Sets\n\n**Set**\n\n');
+    expect(caret).toBe(next.length);
   });
 });

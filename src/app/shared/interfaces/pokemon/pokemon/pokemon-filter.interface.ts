@@ -1,3 +1,5 @@
+import { Game } from '@shared/interfaces/pokemon/format/game.interface';
+
 export interface PokemonFilter {
   id?: number;
   /** Batch lookup by id; at most 100 per request. */
@@ -45,4 +47,6 @@ export interface PokemonFilter {
   evolutionTimeOfDay?: string;
   evolvesWithLevelUp?: boolean;
   evolvesWithHappiness?: boolean;
+  /** Only entries available in this game. */
+  game?: Game;
 }

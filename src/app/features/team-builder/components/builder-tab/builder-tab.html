@@ -25,6 +25,8 @@
       </p>
     }
 
+    <app-format-picker [formatId]="state.formatId()" (formatChange)="state.setFormat($event)" />
+
     <div class="segmented" role="group" aria-label="Visibility">
       <button
         type="button"
@@ -50,7 +52,8 @@
       title="Import a team from Pokémon Showdown"
       (click)="importOpen.set(true)"
     >
-      <i class="pi pi-file-import text-xs" aria-hidden="true"></i> Import
+      <i class="pi pi-file-import text-xs" aria-hidden="true"></i>
+      <span class="action-label">Import</span>
     </button>
 
     <button
@@ -60,12 +63,19 @@
       (click)="exportOpen.set(true)"
       [disabled]="!hasMembers()"
     >
-      <i class="pi pi-file-export text-xs" aria-hidden="true"></i> Export
+      <i class="pi pi-file-export text-xs" aria-hidden="true"></i>
+      <span class="action-label">Export</span>
     </button>
 
-    <button type="button" class="btn btn-ghost" (click)="resetAll()" [disabled]="!state.isDirty()">
+    <button
+      type="button"
+      class="btn btn-ghost"
+      [title]="state.sourceTeamId() === null ? 'Reset the builder' : 'Start a new team'"
+      (click)="resetAll()"
+      [disabled]="!state.isDirty()"
+    >
       <i class="pi pi-refresh text-xs" aria-hidden="true"></i>
-      {{ state.sourceTeamId() === null ? 'Reset' : 'New team' }}
+      <span class="action-label">{{ state.sourceTeamId() === null ? 'Reset' : 'New team' }}</span>
     </button>
 
     @if (isAuthenticated()) {

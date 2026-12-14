@@ -1,4 +1,4 @@
-import { describeHttpError } from './http-error.util';
+import { describeHttpError, isMissingResource } from './http-error.util';
 
 import { HttpErrorResponse } from '@angular/common/http';
 
@@ -75,5 +75,32 @@ describe('describeHttpError', () => {
     expect(describeHttpError(httpError(400, { message: { nested: true } }), 'Try again')).toBe(
       'Try again',
     );
+  });
+});
+
+/**
+ * A Pokédex or team page asks search engines to drop it only when the API says it isn't there.
+ * A crawler that hits a timeout or a server error mid-render must not deindex a good page.
+ */
+describe('isMissingResource', () => {
+  const httpError = (status: number) => new HttpErrorResponse({ status, url: '/api/test' });
+
+  it('is true when the API says the thing is missing or not visible', () => {
+    for (const status of [403, 404, 410]) {
+      expect(isMissingResource(httpError(status))).toBe(true);
+    }
+  });
+
+  it('is false when the request failed for any other reason', () => {
+    for (const status of [0, 401, 408, 429, 500, 502, 503, 504]) {
+      expect(isMissingResource(httpError(status))).toBe(false);
+    }
+    expect(isMissingResource(new Error('timeout'))).toBe(false);
+    expect(isMissingResource(undefined)).toBe(false);
+  });
+
+  it('looks through the wrapper a resource puts around a non-Error value', () => {
+    expect(isMissingResource(new Error('wrapped', { cause: httpError(404) }))).toBe(true);
+    expect(isMissingResource(new Error('wrapped', { cause: httpError(503) }))).toBe(false);
   });
 });

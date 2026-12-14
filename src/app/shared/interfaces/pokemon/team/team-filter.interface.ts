@@ -5,4 +5,5 @@ export interface TeamFilter {
   name?: string;
   nameExact?: string;
   isPublic?: boolean;
+  formatId?: number;
 }

@@ -25,7 +25,13 @@ describe('TeamBuilderSaveService', () => {
   let updates: number[];
   let updateBodies: TeamUpdate[];
 
-  const payload: TeamCreate = { name: 'Kanto', isPublic: false, strategy: '', pokemon: [] };
+  const payload: TeamCreate = {
+    name: 'Kanto',
+    isPublic: false,
+    strategy: '',
+    formatId: null,
+    pokemon: [],
+  };
   const saved = (id: number, version = 0) => ({ id, version }) as TeamRead;
 
   beforeEach(() => {
@@ -100,6 +106,7 @@ describe('TeamBuilderSaveService', () => {
       name: 'Other',
       isPrivate: true,
       strategy: '',
+      formatId: null,
       members: [null, null, null, null, null, null],
       sourceId: 7,
       sourceVersion: 3,
@@ -198,6 +205,7 @@ function draftOf(sourceId: number | null, sourceVersion: number | null) {
     name: 'Kanto',
     isPrivate: true,
     strategy: '',
+    formatId: null,
     members: [null, null, null, null, null, null],
     sourceId,
     sourceVersion,

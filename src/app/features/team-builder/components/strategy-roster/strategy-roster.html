@@ -1,0 +1,94 @@
+<header class="card-head">
+  <h2 id="strategy-roster-heading" class="card-title">Your team</h2>
+  <span class="text-xs text-subtle">Click a name to mention it</span>
+</header>
+
+@if (rows().length === 0) {
+  <div class="flex flex-col items-start gap-2 px-4 py-4 text-sm text-muted">
+    <p>No Pokémon yet. The team you build shows up here while you write.</p>
+    <a routerLink="/team-builder/builder" class="btn btn-secondary btn-sm">Go to the builder</a>
+  </div>
+} @else {
+  <ul class="roster">
+    @for (row of rows(); track row.member.pokemonId + '-' + $index) {
+      <li class="member" [style.--accent]="row.accent">
+        <div class="member__head">
+          <span class="member__art" aria-hidden="true">
+            @if (row.sprite) {
+              <img [src]="row.sprite" alt="" loading="lazy" />
+            }
+          </span>
+          <div class="min-w-0 flex-1">
+            <button
+              type="button"
+              class="member__name"
+              [title]="'Insert ' + row.label + ' at the cursor'"
+              (click)="insertName(row)"
+            >
+              {{ row.label }}
+            </button>
+            <div class="member__types">
+              <app-type-badge [name]="row.member.primaryType.name" size="label" />
+              @if (row.member.secondaryType; as secondary) {
+                <app-type-badge [name]="secondary.name" size="label" />
+              }
+            </div>
+          </div>
+          <button
+            type="button"
+            class="icon-btn icon-btn-sm"
+            [title]="'Insert ' + row.label + '\'s set'"
+            (click)="insertSet(row)"
+          >
+            <i class="pi pi-file-import text-xs" aria-hidden="true"></i>
+            <span class="sr-only">Insert {{ row.label }}'s set</span>
+          </button>
+        </div>
+
+        <dl class="member__facts">
+          <div>
+            <dt class="sr-only">Item</dt>
+            <dd [class.is-missing]="!row.member.item">
+              <i class="pi pi-shopping-bag" aria-hidden="true"></i>
+              {{ row.member.item ? (row.member.item.name | nameNormalizer) : 'No item' }}
+            </dd>
+          </div>
+          <div>
+            <dt class="sr-only">Ability</dt>
+            <dd [class.is-missing]="!row.member.ability">
+              <i class="pi pi-bolt" aria-hidden="true"></i>
+              {{ row.member.ability ? (row.member.ability.name | nameNormalizer) : 'No ability' }}
+            </dd>
+          </div>
+          <div>
+            <dt class="sr-only">Nature and Tera type</dt>
+            <dd [class.is-missing]="!row.member.nature">
+              <i class="pi pi-sliders-h" aria-hidden="true"></i>
+              {{ row.member.nature ? (row.member.nature.name | nameNormalizer) : 'No nature' }}
+              @if (row.member.teraType; as tera) {
+                · Tera {{ tera.name | nameNormalizer }}
+              }
+            </dd>
+          </div>
+          @if (row.spread) {
+            <div>
+              <dt class="sr-only">EV spread</dt>
+              <dd class="tabular">
+                <i class="pi pi-chart-bar" aria-hidden="true"></i>
+                {{ row.spread }}
+              </dd>
+            </div>
+          }
+        </dl>
+
+        @if (row.moves.length > 0) {
+          <ul class="member__moves" aria-label="Moves">
+            @for (move of row.moves; track move) {
+              <li>{{ move | nameNormalizer }}</li>
+            }
+          </ul>
+        }
+      </li>
+    }
+  </ul>
+}

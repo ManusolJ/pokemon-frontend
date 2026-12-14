@@ -20,6 +20,7 @@ export class TeamBuilderStateService {
   private readonly _teamName = signal('');
   private readonly _isPrivate = signal(true);
   private readonly _strategy = signal('');
+  private readonly _formatId = signal<number | null>(null);
   private readonly _activeIndex = signal<number | null>(null);
   private readonly _members = signal<ReadonlyArray<TeamMember | null>>(emptySlots());
   private readonly _sourceTeamId = signal<number | null>(null);
@@ -34,6 +35,7 @@ export class TeamBuilderStateService {
   readonly teamName = this._teamName.asReadonly();
   readonly isPrivate = this._isPrivate.asReadonly();
   readonly strategy = this._strategy.asReadonly();
+  readonly formatId = this._formatId.asReadonly();
   readonly members = this._members.asReadonly();
   readonly activeIndex = this._activeIndex.asReadonly();
 
@@ -52,7 +54,9 @@ export class TeamBuilderStateService {
       this._strategy().trim() !== '',
   );
 
-  readonly isDirty = computed(() => this.hasContent() || !this._isPrivate());
+  readonly isDirty = computed(
+    () => this.hasContent() || !this._isPrivate() || this._formatId() !== null,
+  );
 
   /**
    * The draft holds work that exists nowhere else: edits since it was loaded or last saved, or
@@ -66,6 +70,7 @@ export class TeamBuilderStateService {
       this._teamName.set(saved.teamName);
       this._isPrivate.set(saved.isPrivate);
       this._strategy.set(saved.strategy ?? '');
+      this._formatId.set(saved.formatId ?? null);
       this._members.set(saved.members);
       this._activeIndex.set(saved.activeIndex);
       this._sourceTeamId.set(saved.sourceTeamId ?? null);
@@ -82,6 +87,11 @@ export class TeamBuilderStateService {
 
   setStrategy(strategy: string): void {
     this._strategy.set(strategy);
+    this.touch();
+  }
+
+  setFormat(formatId: number | null): void {
+    this._formatId.set(formatId);
     this.touch();
   }
 
@@ -185,6 +195,7 @@ export class TeamBuilderStateService {
     this._teamName.set('');
     this._isPrivate.set(true);
     this._strategy.set('');
+    this._formatId.set(null);
     this._activeIndex.set(null);
     this._members.set(emptySlots());
     this._sourceTeamId.set(null);
@@ -198,6 +209,7 @@ export class TeamBuilderStateService {
     this._teamName.set(draft.name);
     this._isPrivate.set(draft.isPrivate);
     this._strategy.set(draft.strategy);
+    this._formatId.set(draft.formatId);
     this._members.set(draft.members);
     this._activeIndex.set(firstFilledIndex(draft.members));
     this._sourceTeamId.set(draft.sourceId);
@@ -219,6 +231,7 @@ export class TeamBuilderStateService {
       teamName: this._teamName(),
       isPrivate: this._isPrivate(),
       strategy: this._strategy(),
+      formatId: this._formatId(),
       members: this._members(),
       activeIndex: this._activeIndex(),
       sourceTeamId: this._sourceTeamId(),
