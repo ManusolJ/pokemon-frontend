@@ -35,12 +35,14 @@
         <span class="tile-value tabular">{{ s.totals.users | number }}</span>
       </div>
       <div class="card tile">
-        <span class="tile-label">Signed in, last 24 h</span>
+        <span class="tile-label">Active users, last 24 h</span>
         <span class="tile-value tabular">{{ s.activeUsers1d | number }}</span>
+        <span class="tile-note">Signed in or kept a session open. Admins not counted.</span>
       </div>
       <div class="card tile">
-        <span class="tile-label">Signed in, last 7 days</span>
+        <span class="tile-label">Active users, last 7 days</span>
         <span class="tile-value tabular">{{ s.activeUsers7d | number }}</span>
+        <span class="tile-note">New accounts are in the Registrations chart below.</span>
       </div>
       <div class="card tile">
         <span class="tile-label">Teams</span>
