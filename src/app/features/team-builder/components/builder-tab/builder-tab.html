@@ -25,7 +25,7 @@
       </p>
     }
 
-    <app-format-picker [formatId]="state.formatId()" (formatChange)="state.setFormat($event)" />
+    <app-format-picker [formatId]="state.formatId()" (formatChange)="onFormatChange($event)" />
 
     <div class="segmented" role="group" aria-label="Visibility">
       <button
@@ -259,3 +259,23 @@
 />
 
 <app-showdown-export [open]="exportOpen()" (closed)="exportOpen.set(false)" />
+
+<app-modal
+  size="sm"
+  [title]="'Switch to ' + (pendingFormat()?.name ?? '') + '?'"
+  [open]="pendingFormat() !== null"
+  (closed)="pendingFormat.set(null)"
+>
+  <div class="space-y-3 px-5 py-4 text-sm text-muted">
+    <p>The team follows a different game's rules in this format. Switching changes it like this:</p>
+    <ul class="list-disc space-y-1 pl-5">
+      @for (change of pendingFormat()?.changes ?? []; track change) {
+        <li>{{ change }}</li>
+      }
+    </ul>
+  </div>
+  <div modal-footer class="flex justify-end gap-2">
+    <button type="button" class="btn btn-ghost" (click)="pendingFormat.set(null)">Cancel</button>
+    <button type="button" class="btn btn-primary" (click)="confirmFormat()">Switch format</button>
+  </div>
+</app-modal>

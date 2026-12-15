@@ -7,7 +7,7 @@ import { TeamMember } from '@shared/interfaces/team-builder/member/team-member.i
 import { emptyEvs, maxIvs } from './stats.util';
 
 /** A roster slot for this Pokémon with nothing chosen yet. */
-export function newTeamMember(pokemon: PokemonRead): TeamMember {
+export function newTeamMember(pokemon: PokemonRead, level: number = LEVEL_MAX): TeamMember {
   return {
     baseStats: {
       hp: pokemon.baseHp,
@@ -28,7 +28,7 @@ export function newTeamMember(pokemon: PokemonRead): TeamMember {
     species: pokemon.species,
     availableAbilities: pokemon.abilities,
     nickname: '',
-    level: LEVEL_MAX,
+    level,
     shiny: false,
     ability: null,
     nature: null,

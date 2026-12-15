@@ -2,8 +2,10 @@ import { COPIED_FEEDBACK_MS } from '@shared/constants/teams.constants';
 
 import { copyToClipboard } from '@shared/utils/share.util';
 import { toShowdownPaste } from '@shared/utils/showdown.util';
+import { startingLevel } from '@shared/utils/game-rules.util';
 
 import { TeamBuilderStateService } from '@core/services/team-builder-state.service';
+import { TeamRulesService } from '@core/services/team-rules.service';
 
 import { Modal } from '@shared/components/modal/modal';
 
@@ -31,7 +33,15 @@ export class ShowdownExportModal {
   readonly open = input.required<boolean>();
   readonly closed = output<void>();
 
-  protected readonly paste = computed(() => toShowdownPaste(this.state.members()));
+  private readonly teamRules = inject(TeamRulesService);
+
+  protected readonly paste = computed(() =>
+    toShowdownPaste(this.state.members(), {
+      formatShowdownId: this.teamRules.format()?.showdownId,
+      teamName: this.state.teamName(),
+      defaultLevel: startingLevel(this.teamRules.rules()),
+    }),
+  );
   protected readonly copied = signal(false);
   protected readonly copyFailed = signal(false);
 

@@ -184,6 +184,7 @@ export function showdownName(slug: string): string {
  */
 export function parseShowdownPaste(text: string): ShowdownPaste {
   let teamName: string | null = null;
+  let formatShowdownId: string | null = null;
   const sets: ShowdownSet[] = [];
   let block: string[] = [];
 
@@ -197,12 +198,13 @@ export function parseShowdownPaste(text: string): ShowdownPaste {
 
   for (const rawLine of text.split(/\r?\n/)) {
     const line = rawLine.trim();
-    const header = /^===\s*(?:\[[^\]]*\]\s*)?(.*?)\s*===$/.exec(line);
+    const header = /^===\s*(?:\[([^\]]*)\]\s*)?(.*?)\s*===$/.exec(line);
     if (header) {
       if (sets.length > 0 || block.length > 0) {
         break;
       }
-      const name = header[1].split('/').pop()?.trim();
+      formatShowdownId = header[1]?.trim().toLowerCase() || null;
+      const name = header[2].split('/').pop()?.trim();
       teamName = name ? name : null;
       continue;
     }
@@ -214,17 +216,34 @@ export function parseShowdownPaste(text: string): ShowdownPaste {
   }
   flush();
 
-  return { teamName, sets };
+  return { teamName, formatShowdownId, sets };
 }
 
-export function toShowdownPaste(members: ReadonlyArray<TeamMember | null>): string {
-  return members
+export interface ShowdownExportOptions {
+  /** Writes a `=== [format] Name ===` header when set, so Showdown files the team under it. */
+  readonly formatShowdownId?: string | null;
+  readonly teamName?: string;
+  /** The level the format battles at; a set at that level gets no `Level:` line. */
+  readonly defaultLevel?: number;
+}
+
+export function toShowdownPaste(
+  members: ReadonlyArray<TeamMember | null>,
+  options: ShowdownExportOptions = {},
+): string {
+  const defaultLevel = options.defaultLevel ?? LEVEL_MAX;
+  const sets = members
     .filter((member): member is TeamMember => member !== null)
-    .map(toShowdownSet)
+    .map((member) => toShowdownSet(member, defaultLevel))
     .join('\n\n');
+  if (!options.formatShowdownId || !sets) {
+    return sets;
+  }
+  const name = options.teamName?.trim() || 'Untitled';
+  return `=== [${options.formatShowdownId}] ${name} ===\n\n${sets}`;
 }
 
-function toShowdownSet(member: TeamMember): string {
+function toShowdownSet(member: TeamMember, defaultLevel: number): string {
   const species = showdownSpeciesName(member.name, member.species.name);
   let head =
     member.nickname && member.nickname !== species ? `${member.nickname} (${species})` : species;
@@ -236,7 +255,7 @@ function toShowdownSet(member: TeamMember): string {
   if (member.ability) {
     lines.push(`Ability: ${showdownName(member.ability.name)}`);
   }
-  if (member.level !== LEVEL_MAX) {
+  if (member.level !== defaultLevel) {
     lines.push(`Level: ${member.level}`);
   }
   if (member.shiny) {

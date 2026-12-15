@@ -101,15 +101,17 @@
         </button>
       </div>
 
-      <app-searchable-select
-        label="Tera type"
-        placeholder="Pick a type"
-        searchPlaceholder="Search types…"
-        [options]="teraOptions()"
-        [value]="teraValue()"
-        [capitalize]="true"
-        (valueChange)="onTera($event)"
-      />
+      @if (rulesReady() && rules().tera) {
+        <app-searchable-select
+          label="Tera type"
+          placeholder="Pick a type"
+          searchPlaceholder="Search types…"
+          [options]="teraOptions()"
+          [value]="teraValue()"
+          [capitalize]="true"
+          (valueChange)="onTera($event)"
+        />
+      }
 
       <label class="field">
         <span class="field-label">Nickname</span>
@@ -129,18 +131,20 @@
         </span>
       </label>
 
-      <label class="field">
-        <span class="field-label">Level</span>
-        <input
-          #levelInput
-          type="number"
-          class="input tabular"
-          [value]="member.level"
-          [min]="levelMin"
-          [max]="levelMax"
-          (input)="onLevel(levelInput.value)"
-        />
-      </label>
+      @if (rulesReady() && rules().fixedLevel === null) {
+        <label class="field">
+          <span class="field-label">Level</span>
+          <input
+            #levelInput
+            type="number"
+            class="input tabular"
+            [value]="member.level"
+            [min]="levelMin"
+            [max]="levelMax"
+            (input)="onLevel(levelInput.value)"
+          />
+        </label>
+      }
     </div>
 
     <section class="moves" aria-labelledby="moves-heading">

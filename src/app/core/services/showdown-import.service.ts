@@ -7,6 +7,8 @@ import {
 
 import { MoveRead } from '@shared/interfaces/pokemon/move/move-read.interface';
 import { TypeRead } from '@shared/interfaces/pokemon/type/type-read.interface';
+import { Game } from '@shared/interfaces/pokemon/format/game.interface';
+import { GameFormat } from '@shared/interfaces/pokemon/format/game-format.interface';
 import { NatureRead } from '@shared/interfaces/pokemon/nature/nature-read.interface';
 import { ItemSummary } from '@shared/interfaces/pokemon/item/item-summary.interface';
 import { PokemonRead } from '@shared/interfaces/pokemon/pokemon/pokemon-read.interface';
@@ -20,6 +22,8 @@ import { silentErrors } from '@core/http/http-context';
 import { TEAM_SLOT_COUNT } from '@shared/utils/team.util';
 import { pokeapiFormName, toSlug } from '@shared/utils/showdown.util';
 import { newTeamMember } from '@shared/utils/team-member.util';
+import { maxIvs } from '@shared/utils/stats.util';
+import { evsToStatPoints, rulesFor } from '@shared/utils/game-rules.util';
 
 import { ItemService } from './item.service';
 import { MoveService } from './move.service';
@@ -58,7 +62,11 @@ export class ShowdownImportService {
   private readonly natureService = inject(NatureService);
   private readonly pokemonService = inject(PokemonService);
 
-  resolve(paste: ShowdownPaste): Observable<ShowdownImport> {
+  /**
+   * Builds a draft from the paste, for `format`: the format its header names when this site has
+   * it, otherwise the builder's current one. The sets are fitted to that format's game.
+   */
+  resolve(paste: ShowdownPaste, format: GameFormat | null = null): Observable<ShowdownImport> {
     const sets = paste.sets.slice(0, TEAM_SLOT_COUNT);
     if (sets.length === 0) {
       return throwError(() => new ShowdownImportError('No Pokémon found in the pasted text.'));
@@ -83,6 +91,11 @@ export class ShowdownImportService {
         if (paste.sets.length > TEAM_SLOT_COUNT) {
           warnings.push(`Only the first ${TEAM_SLOT_COUNT} Pokémon were imported.`);
         }
+        if (paste.formatShowdownId && paste.formatShowdownId !== format?.showdownId) {
+          warnings.push(
+            `The paste is for the Showdown format “${paste.formatShowdownId}”, which isn't one of this site's formats, so the team kept ${format ? format.name : 'Free build'}.`,
+          );
+        }
 
         const members: TeamMember[] = [];
         sets.forEach((set, index) => {
@@ -97,16 +110,17 @@ export class ShowdownImportService {
         if (members.length === 0) {
           throw new ShowdownImportError('None of the Pokémon in the paste could be found.');
         }
+        const fitted = fitToGame(members, format?.game ?? null, warnings);
 
         const slots: Array<TeamMember | null> = Array.from({ length: TEAM_SLOT_COUNT }, () => null);
-        members.forEach((member, index) => (slots[index] = member));
+        fitted.forEach((member, index) => (slots[index] = member));
 
         return {
           draft: {
             name: (paste.teamName ?? '').slice(0, MAX_TEAM_NAME_LENGTH),
             isPrivate: true,
             strategy: '',
-            formatId: null,
+            formatId: format?.id ?? null,
             members: slots,
             sourceId: null,
             sourceVersion: null,
@@ -252,4 +266,43 @@ function notFoundAsNull(error: unknown): Observable<null> {
 
 function unique(values: readonly string[]): string[] {
   return [...new Set(values)];
+}
+
+/**
+ * Fits imported sets to the format's game. For Champions: level 50, IVs of 31, no Tera, and
+ * Stat Points.
+ * Showdown writes Champions Stat Points on its `EVs:` line, so a spread that only fits as EVs
+ * (more than 32 in a stat or 66 in all) is taken for Scarlet/Violet EVs and converted.
+ */
+function fitToGame(members: TeamMember[], game: Game | null, warnings: string[]): TeamMember[] {
+  const rules = rulesFor(game);
+  if (rules.game !== 'CHAMPIONS') {
+    return members;
+  }
+  const { perStat, total } = rules.training;
+  let convertedEvs = false;
+  let droppedTera = false;
+
+  const fitted = members.map((member) => {
+    const values = Object.values(member.evs);
+    const looksLikeEvs =
+      values.some((value) => value > perStat) || values.reduce((a, b) => a + b, 0) > total;
+    convertedEvs ||= looksLikeEvs;
+    droppedTera ||= member.teraType !== null;
+    return {
+      ...member,
+      evs: looksLikeEvs ? evsToStatPoints(member.evs) : member.evs,
+      level: rules.fixedLevel ?? member.level,
+      ivs: maxIvs(),
+      teraType: null,
+    };
+  });
+
+  if (convertedEvs) {
+    warnings.push('EVs were converted to Stat Points (252 → 32, 4 → 1).');
+  }
+  if (droppedTera) {
+    warnings.push('Tera types were left out: Champions has no Terastallization.');
+  }
+  return fitted;
 }

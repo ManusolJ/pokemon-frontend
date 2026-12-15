@@ -9,12 +9,16 @@ import { ItemSummary } from '@shared/interfaces/pokemon/item/item-summary.interf
 import { PokemonRead } from '@shared/interfaces/pokemon/pokemon/pokemon-read.interface';
 import { AbilityRead } from '@shared/interfaces/pokemon/ability/ability-read.interface';
 import { AbilitySummary } from '@shared/interfaces/pokemon/ability/ability-summary.interface';
+import { Game } from '@shared/interfaces/pokemon/format/game.interface';
 
 import { AuthService } from '@core/services/auth.service';
 import { TypeService } from '@core/services/type.service';
 import { TypeEffectivenessService } from '@core/services/type-effectiveness.service';
 import { TeamBuilderSaveService } from '@core/services/team-builder-save.service';
 import { TeamBuilderStateService } from '@core/services/team-builder-state.service';
+import { TeamRulesService } from '@core/services/team-rules.service';
+
+import { Modal } from '@shared/components/modal/modal';
 
 import { TeamGrid } from '@features/team-builder/components/team-grid/team-grid';
 import { RoleSpread } from '@features/team-builder/components/role-spread/role-spread';
@@ -34,6 +38,7 @@ import { ShowdownExportModal } from '@features/team-builder/modals/showdown-expo
 import { ShowdownImportModal } from '@features/team-builder/modals/showdown-import/showdown-import';
 
 import { newTeamMember } from '@shared/utils/team-member.util';
+import { convertMember, describeGameChange, startingLevel } from '@shared/utils/game-rules.util';
 
 import { rxResource } from '@angular/core/rxjs-interop';
 
@@ -49,6 +54,7 @@ import { RouterLink } from '@angular/router';
 
 @Component({
   imports: [
+    Modal,
     FormatPicker,
     RoleSpread,
     BuilderToolbar,
@@ -78,6 +84,16 @@ export class BuilderTab {
   private readonly typeEffectivenessService = inject(TypeEffectivenessService);
   private readonly saver = inject(TeamBuilderSaveService);
   protected readonly state = inject(TeamBuilderStateService);
+  private readonly teamRules = inject(TeamRulesService);
+
+  /** A format change waiting for the user to confirm what it does to the team. */
+  protected readonly pendingFormat = signal<{
+    readonly id: number | null;
+    readonly name: string;
+    readonly from: Game;
+    readonly to: Game;
+    readonly changes: readonly string[];
+  } | null>(null);
 
   protected readonly movePickerSlot = signal<number | null>(null);
   protected readonly pokemonPickerSlot = signal<number | null>(null);
@@ -172,7 +188,7 @@ export class BuilderTab {
       return;
     }
 
-    this.state.addMember(slot, newTeamMember(pokemon));
+    this.state.addMember(slot, newTeamMember(pokemon, startingLevel(this.teamRules.rules())));
     this.pokemonPickerSlot.set(null);
   }
 
@@ -263,6 +279,28 @@ export class BuilderTab {
 
   protected onImported(): void {
     this.saver.clearOutcome();
+  }
+
+  /** Switching to a format of another game first shows what it changes. */
+  protected onFormatChange(formatId: number | null): void {
+    const from = this.teamRules.game() ?? 'SV';
+    const target = this.teamRules.formatById(formatId);
+    const to = target?.game ?? 'SV';
+    const changes = describeGameChange(this.state.members(), from, to);
+    if (changes.length === 0) {
+      this.state.applyFormat(formatId, (member) => convertMember(member, from, to));
+      return;
+    }
+    this.pendingFormat.set({ id: formatId, name: target?.name ?? 'Free build', from, to, changes });
+  }
+
+  protected confirmFormat(): void {
+    const pending = this.pendingFormat();
+    if (!pending) {
+      return;
+    }
+    this.state.applyFormat(pending.id, (member) => convertMember(member, pending.from, pending.to));
+    this.pendingFormat.set(null);
   }
 
   protected resetAll(): void {

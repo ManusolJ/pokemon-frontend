@@ -77,6 +77,13 @@ Adamant Nature
       expect(parseShowdownPaste('Pikachu\n- Thunderbolt').teamName).toBeNull();
     });
 
+    it('reads the Showdown format id from the header', () => {
+      const paste = parseShowdownPaste('=== [gen9championsvgc2026regmd] Box/Rain ===\n\nPikachu');
+      expect(paste.formatShowdownId).toBe('gen9championsvgc2026regmd');
+      expect(paste.teamName).toBe('Rain');
+      expect(parseShowdownPaste('=== Rain ===\n\nPikachu').formatShowdownId).toBeNull();
+    });
+
     it('reads only the first team of a backup', () => {
       const backup = '=== [gen9ou] One ===\n\nPikachu\n\n=== [gen9ou] Two ===\n\nEevee\n';
       const paste = parseShowdownPaste(backup);
@@ -192,6 +199,21 @@ Adamant Nature
           '- Protect',
         ].join('\n'),
       );
+    });
+
+    it('heads the paste with the format and leaves out the format’s own level', () => {
+      const paste = toShowdownPaste([member({ teraType: null })], {
+        formatShowdownId: 'gen9championsvgc2026regmd',
+        teamName: '  ',
+        defaultLevel: 50,
+      });
+
+      expect(paste.split('\n').slice(0, 4)).toEqual([
+        '=== [gen9championsvgc2026regmd] Untitled ===',
+        '',
+        'Flutter Mane @ Booster Energy',
+        'Ability: Protosynthesis',
+      ]);
     });
 
     it('writes the nickname before the species and skips empty slots', () => {

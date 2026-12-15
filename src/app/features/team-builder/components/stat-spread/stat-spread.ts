@@ -1,15 +1,16 @@
-import { EV_PER_STAT_MAX, EV_STEP, EV_TOTAL_MAX, STATS } from '@shared/constants/stat.constants';
+import { STATS } from '@shared/constants/stat.constants';
+import { memberStats } from '@shared/utils/game-rules.util';
+import { natureEffect } from '@shared/utils/nature.util';
+import { emptyEvs } from '@shared/utils/stats.util';
 
 import { StatKey } from '@shared/interfaces/team-builder/stats/stat-key.interface';
+import { StatName } from '@shared/interfaces/pokemon/nature/stat-name.interface';
 import { TeamMember } from '@shared/interfaces/team-builder/member/team-member.interface';
 import { StatSpread as StatSpreadValues } from '@shared/interfaces/team-builder/stats/stat-spread.interface';
 
-import { StatName } from '@shared/interfaces/pokemon/nature/stat-name.interface';
+import { TeamRulesService } from '@core/services/team-rules.service';
 
-import { calcHp, calcStat, emptyEvs } from '@shared/utils/stats.util';
-import { natureEffect } from '@shared/utils/nature.util';
-
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { input, output, inject, computed, Component, ChangeDetectionStrategy } from '@angular/core';
 
 /** HP is absent: no nature changes it. */
 const NATURE_STAT_TO_KEY: Readonly<Partial<Record<StatName, StatKey>>> = {
@@ -20,9 +21,10 @@ const NATURE_STAT_TO_KEY: Readonly<Partial<Record<StatName, StatKey>>> = {
   SPEED: 'speed',
 };
 
-const NATURE_INCREASE_MODIFIER = 1.1;
-const NATURE_DECREASE_MODIFIER = 0.9;
-const NATURE_NEUTRAL_MODIFIER = 1.0;
+/**
+ * Stats and their training: EVs in Scarlet/Violet and Free build, Stat Points in Champions. The
+ * member's `evs` hold whichever the team's game uses.
+ */
 @Component({
   selector: 'app-stat-spread',
   styleUrl: './stat-spread.css',
@@ -30,14 +32,17 @@ const NATURE_NEUTRAL_MODIFIER = 1.0;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StatSpread {
+  private readonly teamRules = inject(TeamRulesService);
+
   readonly member = input.required<TeamMember | null>();
   readonly memberChange = output<TeamMember>();
 
   protected readonly stats = STATS;
-  protected readonly evTotalMax = EV_TOTAL_MAX;
-  protected readonly evPerStatMax = EV_PER_STAT_MAX;
+  protected readonly training = computed(() => this.teamRules.rules().training);
+  /** False while a team's format is loading: its limits aren't known yet, so nothing can change. */
+  protected readonly ready = this.teamRules.ready;
 
-  protected readonly usedEvs = computed(() => {
+  protected readonly used = computed(() => {
     const member = this.member();
     if (!member) {
       return 0;
@@ -46,54 +51,27 @@ export class StatSpread {
   });
 
   protected readonly budgetPct = computed(() =>
-    Math.min(100, (this.usedEvs() / EV_TOTAL_MAX) * 100),
+    Math.min(100, (this.used() / this.training().total) * 100),
   );
 
-  protected readonly overBudget = computed(() => this.usedEvs() > EV_TOTAL_MAX);
+  protected readonly overBudget = computed(() => this.used() > this.training().total);
 
   protected readonly budgetLabel = computed(() => {
-    const left = EV_TOTAL_MAX - this.usedEvs();
-    if (left < 0) {
-      return `${-left} EVs over the limit`;
+    if (!this.ready()) {
+      return "Loading the format's rules…";
     }
-    return left === 0 ? 'All EVs assigned' : `${left} EVs left`;
+    const { total, label, singularLabel } = this.training();
+    const left = total - this.used();
+    const unit = (count: number) => (Math.abs(count) === 1 ? singularLabel : label);
+    if (left < 0) {
+      return `${-left} ${unit(left)} over the limit`;
+    }
+    return left === 0 ? `All ${label} assigned` : `${left} ${unit(left)} left`;
   });
 
   protected readonly calculatedStats = computed<StatSpreadValues | null>(() => {
     const member = this.member();
-    if (!member?.baseStats) {
-      return null;
-    }
-
-    const result: StatSpreadValues | null = {
-      hp: 0,
-      attack: 0,
-      defense: 0,
-      specialAttack: 0,
-      specialDefense: 0,
-      speed: 0,
-    };
-
-    for (const stat of this.stats) {
-      if (stat.key === 'hp') {
-        result[stat.key] = calcHp(
-          member.baseStats[stat.key],
-          member.ivs[stat.key],
-          member.evs[stat.key],
-          member.level,
-        );
-      } else {
-        const mod = this.getNatureModifier(member, stat.key);
-        result[stat.key] = calcStat(
-          member.baseStats[stat.key],
-          member.ivs[stat.key],
-          member.evs[stat.key],
-          member.level,
-          mod,
-        );
-      }
-    }
-    return result;
+    return member?.baseStats ? memberStats(member, this.teamRules.rules()) : null;
   });
 
   protected natureUp(key: StatKey): boolean {
@@ -106,15 +84,16 @@ export class StatSpread {
     return effect !== null && NATURE_STAT_TO_KEY[effect.down] === key;
   }
 
-  protected step(key: StatKey, delta: number): void {
+  protected step(key: StatKey, direction: 1 | -1): void {
     const member = this.member();
-    if (!member) {
+    if (!member || !this.ready()) {
       return;
     }
+    const { perStat, total, step } = this.training();
     const cur = member.evs[key];
-    let next = Math.max(0, Math.min(EV_PER_STAT_MAX, cur + delta));
-    if (delta > 0) {
-      const remaining = EV_TOTAL_MAX - (this.usedEvs() - cur);
+    let next = Math.max(0, Math.min(perStat, cur + direction * step));
+    if (direction > 0) {
+      const remaining = total - (this.used() - cur);
       next = Math.min(next, Math.max(0, remaining));
     }
     if (next === cur) {
@@ -125,21 +104,22 @@ export class StatSpread {
 
   protected canRaise(key: StatKey): boolean {
     const member = this.member();
-    if (!member) {
+    if (!member || !this.ready()) {
       return false;
     }
+    const { perStat, total } = this.training();
     const current = member.evs[key];
-    const ceiling = Math.min(EV_PER_STAT_MAX, EV_TOTAL_MAX - (this.usedEvs() - current));
-    return current < ceiling;
+    return current < Math.min(perStat, total - (this.used() - current));
   }
 
   protected max(key: StatKey): void {
     const member = this.member();
-    if (!member) {
+    if (!member || !this.ready()) {
       return;
     }
-    const others = this.usedEvs() - member.evs[key];
-    const next = Math.min(EV_PER_STAT_MAX, Math.max(0, EV_TOTAL_MAX - others));
+    const { perStat, total } = this.training();
+    const others = this.used() - member.evs[key];
+    const next = Math.min(perStat, Math.max(0, total - others));
     if (next === member.evs[key]) {
       return;
     }
@@ -148,30 +128,13 @@ export class StatSpread {
 
   protected resetAll(): void {
     const member = this.member();
-    if (!member) {
+    if (!member || !this.ready()) {
       return;
     }
     this.memberChange.emit({ ...member, evs: emptyEvs() });
   }
 
-  protected stepNeg = EV_STEP * -1;
-  protected stepPos = EV_STEP;
-
   protected fillPct(value: number): number {
-    return Math.min(100, (value / EV_PER_STAT_MAX) * 100);
-  }
-
-  private getNatureModifier(member: TeamMember, key: StatKey): number {
-    const effect = natureEffect(member.nature);
-    if (effect === null) {
-      return NATURE_NEUTRAL_MODIFIER;
-    }
-    if (NATURE_STAT_TO_KEY[effect.up] === key) {
-      return NATURE_INCREASE_MODIFIER;
-    }
-    if (NATURE_STAT_TO_KEY[effect.down] === key) {
-      return NATURE_DECREASE_MODIFIER;
-    }
-    return NATURE_NEUTRAL_MODIFIER;
+    return Math.min(100, (value / this.training().perStat) * 100);
   }
 }

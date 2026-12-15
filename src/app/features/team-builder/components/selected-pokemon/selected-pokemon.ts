@@ -20,7 +20,17 @@ import { getTypeColor } from '@shared/utils/get-type-color.util';
 
 import { TitleCasePipe } from '@angular/common';
 
-import { ChangeDetectionStrategy, Component, computed, effect, input, output } from '@angular/core';
+import { TeamRulesService } from '@core/services/team-rules.service';
+
+import {
+  input,
+  inject,
+  output,
+  effect,
+  computed,
+  Component,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 
 const DEFAULT_CATEGORY_KEY: MoveCategoryKey = 'status';
 
@@ -53,6 +63,9 @@ export class SelectedPokemon {
   readonly openAbilityPicker = output<void>();
   readonly memberChange = output<TeamMember>();
 
+  private readonly teamRules = inject(TeamRulesService);
+  protected readonly rules = this.teamRules.rules;
+  protected readonly rulesReady = this.teamRules.ready;
   protected readonly levelMin = LEVEL_MIN;
   protected readonly maxNicknameLength = MAX_NICKNAME_LENGTH;
   protected readonly levelMax = LEVEL_MAX;

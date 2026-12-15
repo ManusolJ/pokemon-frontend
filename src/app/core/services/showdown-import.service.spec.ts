@@ -127,8 +127,11 @@ IVs: 0 Atk
 - Protect
 `);
 
-    expect(warnings).toEqual([]);
+    expect(warnings).toEqual([
+      "The paste is for the Showdown format “gen9vgc”, which isn't one of this site's formats, so the team kept Free build.",
+    ]);
     expect(draft.name).toBe('Rain');
+    expect(draft.formatId).toBeNull();
     expect(draft.isPrivate).toBe(true);
     expect(draft.sourceId).toBeNull();
 
@@ -157,6 +160,64 @@ IVs: 0 Atk
       null,
     ]);
     expect(draft.members.slice(1)).toEqual([null, null, null, null, null]);
+  });
+
+  it('fits the sets to a Champions format: Stat Points, level 50, no Tera', async () => {
+    const regMd = {
+      id: 7,
+      name: 'Reg M-D Doubles',
+      game: 'CHAMPIONS',
+      battleStyle: 'DOUBLES',
+      showdownId: 'gen9championsvgc2026regmd',
+      startsOn: null,
+      endsOn: null,
+      status: 'CURRENT',
+      version: 0,
+    } as const;
+    const paste = parseShowdownPaste(`=== [gen9championsvgc2026regmd] Rain ===
+
+Landorus @ Life Orb
+Ability: Sheer Force
+Tera Type: Electric
+EVs: 4 HP / 252 SpA / 252 Spe
+IVs: 0 Atk
+- Earth Power`);
+
+    const { draft, warnings } = await firstValueFrom(
+      TestBed.inject(ShowdownImportService).resolve(paste, regMd),
+    );
+
+    const lando = draft.members[0]!;
+    expect(draft.formatId).toBe(7);
+    expect(lando.level).toBe(50);
+    expect(lando.ivs.attack).toBe(31);
+    expect(lando.teraType).toBeNull();
+    expect(lando.evs).toEqual({
+      hp: 1,
+      attack: 0,
+      defense: 0,
+      specialAttack: 32,
+      specialDefense: 0,
+      speed: 32,
+    });
+    expect(warnings).toEqual([
+      'EVs were converted to Stat Points (252 → 32, 4 → 1).',
+      'Tera types were left out: Champions has no Terastallization.',
+    ]);
+  });
+
+  it('keeps a Champions spread that already fits as Stat Points', async () => {
+    const regMd = { id: 7, name: 'Reg M-D', game: 'CHAMPIONS', showdownId: 'x' } as never;
+    const paste = parseShowdownPaste(
+      'Landorus\nAbility: Sheer Force\nEVs: 32 SpA / 32 Spe / 2 HP\n- Earth Power',
+    );
+
+    const { draft, warnings } = await firstValueFrom(
+      TestBed.inject(ShowdownImportService).resolve(paste, regMd),
+    );
+
+    expect(draft.members[0]!.evs.specialAttack).toBe(32);
+    expect(warnings).toEqual([]);
   });
 
   it('falls back to the species’ default form', async () => {

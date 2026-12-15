@@ -95,6 +95,13 @@ export class TeamBuilderStateService {
     this.touch();
   }
 
+  /** Sets the format and rebuilds every member for it in one edit, e.g. EVs into Stat Points. */
+  applyFormat(formatId: number | null, convert: (member: TeamMember) => TeamMember): void {
+    this._formatId.set(formatId);
+    this._members.update((members) => members.map((m) => (m === null ? null : convert(m))));
+    this.touch();
+  }
+
   togglePrivate(): void {
     this._isPrivate.update((v) => !v);
     this.touch();

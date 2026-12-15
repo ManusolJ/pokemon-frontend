@@ -28,9 +28,9 @@
           <button
             type="button"
             class="stepper__button"
-            (click)="step(s.key, stepNeg)"
-            [disabled]="m.evs[s.key] === 0"
-            [attr.aria-label]="'Decrease ' + s.label + ' EVs'"
+            (click)="step(s.key, -1)"
+            [disabled]="m.evs[s.key] === 0 || !ready()"
+            [attr.aria-label]="'Decrease ' + s.label + ' ' + training().label"
           >
             <i class="pi pi-minus" aria-hidden="true"></i>
           </button>
@@ -40,9 +40,9 @@
           <button
             type="button"
             class="stepper__button"
-            (click)="step(s.key, stepPos)"
+            (click)="step(s.key, 1)"
             [disabled]="!canRaise(s.key)"
-            [attr.aria-label]="'Increase ' + s.label + ' EVs'"
+            [attr.aria-label]="'Increase ' + s.label + ' ' + training().label"
           >
             <i class="pi pi-plus" aria-hidden="true"></i>
           </button>
@@ -53,7 +53,7 @@
           class="btn btn-ghost btn-sm"
           (click)="max(s.key)"
           [disabled]="!canRaise(s.key)"
-          [attr.aria-label]="'Max EVs in ' + s.label"
+          [attr.aria-label]="'Max ' + training().label + ' in ' + s.label"
         >
           Max
         </button>
@@ -65,15 +65,15 @@
         <span class="text-sm text-muted" aria-live="polite">{{ budgetLabel() }}</span>
         <span class="flex items-center gap-2">
           <span class="budget__used tabular" [class.is-over]="overBudget()">
-            {{ usedEvs() }} of {{ evTotalMax }}
+            {{ used() }} of {{ training().total }}
           </span>
           <button
             type="button"
             (click)="resetAll()"
             class="btn btn-ghost btn-sm"
-            [disabled]="usedEvs() === 0"
+            [disabled]="used() === 0 || !ready()"
           >
-            Reset all
+            Reset {{ training().label }}
           </button>
         </span>
       </div>
@@ -85,6 +85,6 @@
 } @else {
   <div class="empty">
     <p class="text-sm font-semibold text-content">No Pokémon selected</p>
-    <p class="text-sm text-muted">Pick a slot to distribute EVs.</p>
+    <p class="text-sm text-muted">Pick a slot to distribute {{ training().label }}.</p>
   </div>
 }

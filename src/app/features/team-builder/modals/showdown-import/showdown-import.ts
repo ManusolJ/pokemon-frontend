@@ -2,6 +2,7 @@ import { describeHttpError } from '@shared/utils/http-error.util';
 import { parseShowdownPaste } from '@shared/utils/showdown.util';
 
 import { TeamBuilderStateService } from '@core/services/team-builder-state.service';
+import { TeamRulesService } from '@core/services/team-rules.service';
 import { ShowdownImportError, ShowdownImportService } from '@core/services/showdown-import.service';
 
 import { Modal } from '@shared/components/modal/modal';
@@ -41,6 +42,7 @@ Timid Nature
 export class ShowdownImportModal {
   private readonly importer = inject(ShowdownImportService);
   protected readonly state = inject(TeamBuilderStateService);
+  private readonly teamRules = inject(TeamRulesService);
 
   readonly open = input.required<boolean>();
   readonly imported = output<void>();
@@ -76,8 +78,12 @@ export class ShowdownImportModal {
     }
     this.error.set(null);
     this.importing.set(true);
+    const paste = parseShowdownPaste(this.text());
+    const format =
+      (paste.formatShowdownId && this.teamRules.formatByShowdownId(paste.formatShowdownId)) ||
+      this.teamRules.format();
     this.pending = this.importer
-      .resolve(parseShowdownPaste(this.text()))
+      .resolve(paste, format)
       .pipe(finalize(() => this.importing.set(false)))
       .subscribe({
         next: ({ draft, warnings }) => {
